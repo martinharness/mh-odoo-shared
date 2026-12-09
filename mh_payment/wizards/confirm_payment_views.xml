@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="mh_sale_confirm_payment_form" model="ir.ui.view">
+        <field name="name">mh.sale.confirm.payment.form</field>
+        <field name="model">mh.sale.confirm.payment</field>
+        <field name="arch" type="xml">
+            <form string="Record Deposit">
+                <field name="sale_order_id" invisible="1"/>
+                <field name="company_id" invisible="1"/>
+                <field name="currency_id" invisible="1"/>
+                <div class="alert alert-info" role="alert" style="margin-bottom:0;">
+                    Records the amount as a customer deposit (an outstanding
+                    credit on the order) - no separate down-payment invoice. If
+                    this is still a quotation, it is confirmed first. The order
+                    stays open, and the deposit is applied automatically when the
+                    final invoice is posted, so that invoice shows its real
+                    totals with the deposit credited. Lower "Amount to Record"
+                    for a partial deposit.
+                </div>
+                <group>
+                    <group>
+                        <field name="amount_total" widget="monetary"/>
+                        <field name="amount" widget="monetary"/>
+                        <field name="payment_date"/>
+                    </group>
+                    <group>
+                        <field name="journal_id"/>
+                        <field name="payment_method_line_id"/>
+                        <field name="communication"/>
+                    </group>
+                </group>
+                <footer>
+                    <button name="action_confirm_and_pay" type="object"
+                            string="Record Deposit"
+                            class="btn-primary" data-hotkey="q"/>
+                    <button string="Cancel" class="btn-secondary" special="cancel"
+                            data-hotkey="x"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="mh_view_order_form_confirm_payment" model="ir.ui.view">
+        <field name="name">sale.order.form.mh.confirm.payment</field>
+        <field name="model">sale.order</field>
+        <field name="inherit_id" ref="sale.view_order_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//header" position="inside">
+                <button name="action_mh_confirm_record_payment" type="object"
+                        string="Record Deposit"
+                        invisible="state not in ('draft', 'sent', 'sale')"/>
+            </xpath>
+        </field>
+    </record>
+</odoo>
