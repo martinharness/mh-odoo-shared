@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="mh_velox_charge_wizard_form" model="ir.ui.view">
+        <field name="name">mh.velox.charge.wizard.form</field>
+        <field name="model">mh.velox.charge.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Charge / Refund Velox Card">
+                <field name="mh_card_expiry_status" invisible="1"/>
+
+                <div class="alert alert-danger" role="alert"
+                     invisible="mh_card_expiry_status != 'expired'">
+                    <strong>This card has expired.</strong>
+                    The processor will decline the charge. Get a replacement card from the customer first.
+                </div>
+                <div class="alert alert-warning" role="status"
+                     invisible="mh_card_expiry_status != 'expiring'">
+                    <strong>This card expires within the next month.</strong>
+                    It should go through today, but ask the customer for an updated card.
+                </div>
+
+                <div class="alert alert-info" role="status">
+                    Odoo will prepare/post the accounting document first, then process the Velox charge or refund, then register the Accounting payment.
+                    Negative amounts require a second confirmation where the user must type REFUND exactly.
+                </div>
+
+                <group>
+                    <group>
+                        <field name="posting_option" invisible="1"/>
+                        <field name="sale_order_id"/>
+                        <field name="picking_id"/>
+                        <field name="invoice_id"/>
+                        <field name="partner_id"/>
+                    </group>
+
+                    <group>
+                        <field name="provider_id"/>
+                        <field name="token_id"/>
+                        <field name="card_display" readonly="1"/>
+                        <field name="currency_id" invisible="1"/>
+                        <field name="amount"/>
+                        <field name="journal_id"/>
+                        <field name="register_payment"/>
+                    </group>
+                </group>
+
+                <group>
+                    <field name="note"/>
+                </group>
+
+                <footer>
+                    <button name="action_pay_process"
+                            type="object"
+                            string="Pay &amp; Process"
+                            class="btn-primary"
+                            invisible="invoice_id"/>
+                    <button name="action_down_payment"
+                            type="object"
+                            string="Down Payment"
+                            class="btn-primary"
+                            invisible="invoice_id"/>
+                    <button name="action_pay_invoice"
+                            type="object"
+                            string="Pay Invoice"
+                            class="btn-primary"
+                            invisible="not invoice_id"/>
+                    <button string="Cancel" class="btn-secondary" special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+</odoo>

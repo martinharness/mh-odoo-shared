@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="mh_view_order_form_deposits" model="ir.ui.view">
+        <field name="name">sale.order.form.mh.deposits</field>
+        <field name="model">sale.order</field>
+        <field name="inherit_id" ref="sale.view_order_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//div[@name='button_box']" position="inside">
+                <button name="action_amh_view_deposits" type="object"
+                        class="oe_stat_button" icon="fa-money"
+                        invisible="amh_deposit_count == 0">
+                    <field name="amh_deposit_count" invisible="1"/>
+                    <div class="o_stat_info">
+                        <field name="amh_deposit_total" widget="monetary" class="o_stat_value"/>
+                        <span class="o_stat_text">Deposits</span>
+                    </div>
+                </button>
+            </xpath>
+        </field>
+    </record>
+</odoo>

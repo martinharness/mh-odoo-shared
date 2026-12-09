@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <template id="backend_velox_add_card_error" name="Velox Backend Add Card Error">
+        <t t-call="portal.frontend_layout">
+            <div class="container my-4">
+                <div class="alert alert-danger" role="alert">
+                    <t t-out="error"/>
+                </div>
+            </div>
+        </t>
+    </template>
+
+    <template id="backend_velox_add_card" name="Add Payment Method from Backend">
+        <t t-call="portal.frontend_layout">
+            <div class="container my-4" style="max-width: 760px;">
+                <h2>Add Payment Method</h2>
+                <p class="text-muted">
+                    Customer: <strong t-out="target_partner.display_name"/>
+                </p>
+                <div t-if="error" class="alert alert-danger" role="alert">
+                    <t t-out="error"/>
+                </div>
+                <div id="mh_velox_error" class="alert alert-danger d-none" role="alert"></div>
+
+                <form id="mh_velox_collect_form"
+                      t-att-action="'/odoo/velox/cards/add/%s' % target_partner.id"
+                      method="post"
+                      t-att-data-tokenization-key="provider.velox_public_tokenization_key">
+                    <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                    <input type="hidden" name="return_url" t-att-value="return_url or ''"/>
+                    <input type="hidden" name="source_model" t-att-value="source_model or ''"/>
+                    <input type="hidden" name="source_id" t-att-value="source_id or ''"/>
+                    <input type="hidden" name="payment_token"/>
+                    <input type="hidden" name="card_brand"/>
+                    <input type="hidden" name="card_last4"/>
+                    <input type="hidden" name="expiry_month"/>
+                    <input type="hidden" name="expiry_year"/>
+
+                    <style>
+                        .mh-velox-hosted-field {height: 42px; padding: 9px 12px; background: #fff; border: 1px solid #ced4da; border-radius: .375rem;}
+                        .mh-velox-hosted-field iframe {width: 100% !important; height: 22px !important; border: 0 !important;}
+                    </style>
+
+                    <div class="mb-3">
+                        <label class="form-label">Card Number</label>
+                        <div id="ccnumber" class="form-control mh-velox-hosted-field"></div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Expiry</label>
+                            <div id="ccexp" class="form-control mh-velox-hosted-field"></div>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">CVV</label>
+                            <div id="cvv" class="form-control mh-velox-hosted-field"></div>
+                        </div>
+                    </div>
+
+                    <button id="mh_velox_save_card_button" type="button" class="btn btn-primary">Save and Verify Card</button>
+                    <a t-att-href="return_url" class="btn btn-secondary ms-2" target="_top" onclick="window.top.location.href = this.href; return false;">Back</a>
+                </form>
+            </div>
+        </t>
+    </template>
+</odoo>

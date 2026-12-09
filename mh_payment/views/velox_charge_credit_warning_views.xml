@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="mh_velox_charge_wizard_form_credit_warning" model="ir.ui.view">
+        <field name="name">mh.velox.charge.wizard.form.credit.warning</field>
+        <field name="model">mh.velox.charge.wizard</field>
+        <field name="inherit_id" ref="mh_payment.mh_velox_charge_wizard_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//div[hasclass('alert-info')]" position="before">
+                <field name="mh_credit_amount" invisible="1"/>
+                <div class="alert alert-warning" role="alert" invisible="not mh_credit_amount">
+                    <strong>This customer has
+                        <field name="mh_credit_amount" class="oe_inline" readonly="1"/>
+                        in credit on account.</strong>
+                    <div>From: <field name="mh_credit_refs" class="oe_inline" readonly="1"/></div>
+                    <div invisible="not invoice_id">
+                        Apply it to this invoice before charging the card. The card would then be charged
+                        <field name="mh_amount_after_credit" class="oe_inline" readonly="1"/>.
+                        <div class="mt-2">
+                            <button name="action_mh_apply_credit" type="object"
+                                    string="Apply Credit to Invoice" class="btn btn-warning btn-sm"/>
+                        </div>
+                    </div>
+                    <div invisible="invoice_id">
+                        It is not applied automatically. Apply it from the invoice's Outstanding credits,
+                        or the card will be charged the full amount.
+                    </div>
+                </div>
+            </xpath>
+        </field>
+    </record>
+</odoo>

@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="mh_velox_card_expiry_wizard_form" model="ir.ui.view">
+        <field name="name">mh.velox.card.expiry.wizard.form</field>
+        <field name="model">mh.velox.card.expiry.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Update Card Expiry">
+                <div class="text-muted mb-2">
+                    For a re-issued card with the same number. The new date is sent to
+                    the Velox Customer Vault; the card number is not needed. A new card
+                    number has to be added as a new card instead.
+                </div>
+                <group>
+                    <field name="token_id" invisible="1"/>
+                    <field name="card_summary" readonly="1"/>
+                    <field name="expiry_month"/>
+                    <field name="expiry_year" options="{'format': false}"/>
+                </group>
+                <footer>
+                    <button name="action_apply" type="object" string="Update in Velox"
+                            class="btn-primary" data-hotkey="q"/>
+                    <button string="Cancel" class="btn-secondary" special="cancel" data-hotkey="x"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="payment_token_form_velox_expiry_update" model="ir.ui.view">
+        <field name="name">payment.token.form.velox.expiry.update</field>
+        <field name="model">payment.token</field>
+        <field name="inherit_id" ref="mh_payment.payment_token_form_velox"/>
+        <field name="arch" type="xml">
+            <xpath expr="//button[@name='action_mh_velox_remove_card']" position="before">
+                <button name="action_mh_velox_update_expiry"
+                        type="object"
+                        string="Update Expiry"
+                        class="btn-primary"/>
+            </xpath>
+            <xpath expr="//div[hasclass('alert-danger')]" position="inside">
+                If the bank only re-issued the same card with a new expiry date, use
+                <em>Update Expiry</em> below instead.
+            </xpath>
+        </field>
+    </record>
+</odoo>

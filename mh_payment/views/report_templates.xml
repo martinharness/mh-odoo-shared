@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <template id="report_saleorder_document_payment_method" inherit_id="sale.report_saleorder_document">
+        <xpath expr="//div[@id='informations']" position="inside">
+            <div t-if="doc.payment_term_id" class="col-auto col-3 mw-100 mb-2" name="mh_website_payment_method">
+                <strong>Payment Method:</strong>
+                <br/>
+                <span t-field="doc.payment_term_id"/>
+            </div>
+        </xpath>
+    </template>
+
+    <template id="report_invoice_document_payment_method" inherit_id="account.report_invoice_document">
+        <xpath expr="//div[@id='informations']" position="inside">
+            <div t-if="o.invoice_payment_term_id" class="col-auto col-3 mw-100 mb-2" name="mh_website_payment_method">
+                <strong>Payment Method:</strong>
+                <br/>
+                <span t-field="o.invoice_payment_term_id"/>
+            </div>
+        </xpath>
+    </template>
+</odoo>

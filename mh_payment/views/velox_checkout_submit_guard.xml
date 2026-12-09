@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- One Place Order per page load. A double click sent two checkout
+         requests at once: the first placed the order, the second failed on a
+         duplicate and showed the customer an error, so they
+         thought the order had not gone through. Once the form is on its way,
+         the button greys out and further clicks are ignored. Going Back to the
+         page (browser cache) re-enables it. -->
+    <template id="website_sale_payment_velox_submit_guard"
+              inherit_id="mh_payment.website_sale_payment_velox_card_on_file"
+              name="Velox checkout: one Place Order per click">
+        <xpath expr="//form[@id='mh_velox_checkout_form']" position="after">
+            <script type="text/javascript">
+                <![CDATA[
+                (function () {
+                    "use strict";
+                    var form = document.getElementById("mh_velox_checkout_form");
+                    if (!form || form.dataset.mhSubmitGuard) { return; }
+                    form.dataset.mhSubmitGuard = "1";
+                    var button = document.getElementById("mh_velox_checkout_submit");
+                    var label = button ? button.textContent : "";
+                    var sent = false;
+                    var nativeSubmit = HTMLFormElement.prototype.submit;
+
+                    // Both card paths end in form.submit() (saved card directly,
+                    // new card from the Collect.js callback): let only the first through.
+                    form.submit = function () {
+                        if (sent) { return; }
+                        sent = true;
+                        if (button) {
+                            button.disabled = true;
+                            button.textContent = "Placing your order…";
+                        }
+                        nativeSubmit.call(form);
+                    };
+                    if (button) {
+                        button.addEventListener("click", function (ev) {
+                            if (sent) {
+                                ev.preventDefault();
+                                ev.stopImmediatePropagation();
+                            }
+                        }, true);
+                    }
+                    window.addEventListener("pageshow", function (ev) {
+                        if (ev.persisted) {
+                            sent = false;
+                            if (button) {
+                                button.disabled = false;
+                                button.textContent = label;
+                            }
+                        }
+                    });
+                })();
+                ]]>
+            </script>
+        </xpath>
+    </template>
+</odoo>

@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="payment_provider_form_public_quote" model="ir.ui.view">
+        <field name="name">payment.provider.form.mh.public.quote</field>
+        <field name="model">payment.provider</field>
+        <field name="inherit_id" ref="payment.payment_provider_form"/>
+        <field name="arch" type="xml">
+            <field name="maximum_amount" position="after">
+                <field name="mh_show_on_public_quote"/>
+            </field>
+        </field>
+    </record>
+</odoo>

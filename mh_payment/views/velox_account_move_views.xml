@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="account_move_form_velox_card_on_file" model="ir.ui.view">
+        <field name="name">account.move.form.velox.card.on.file</field>
+        <field name="model">account.move</field>
+        <field name="inherit_id" ref="account.view_move_form"/>
+        <field name="arch" type="xml">
+
+            <xpath expr="//header" position="inside">
+                <button name="action_mh_velox_open_charge_wizard"
+                        type="object"
+                        string="Charge / Refund Velox Card"
+                        class="btn-primary"
+                        invisible="move_type not in ('out_invoice', 'out_receipt', 'out_refund')"/>
+            </xpath>
+
+            <xpath expr="//sheet" position="inside">
+                <field name="mh_velox_payment_token_id" invisible="1"/>
+                <field name="mh_velox_charge_state" invisible="1"/>
+            </xpath>
+
+            <xpath expr="//notebook" position="inside">
+                <page string="Velox Card" invisible="move_type not in ('out_invoice', 'out_receipt', 'out_refund')">
+                    <group>
+                        <button name="action_mh_velox_open_charge_wizard"
+                                type="object"
+                                string="Charge / Refund Velox Card"
+                                class="btn-primary"/>
+                    </group>
+
+                    <group>
+                        <group string="Card">
+                            <field name="mh_velox_payment_token_id"/>
+                            <field name="mh_velox_card_display" readonly="1"/>
+                        </group>
+
+                        <group string="Charge / Refund Status">
+                            <field name="mh_velox_charge_state" readonly="1"/>
+                            <field name="mh_velox_charge_transaction_id" readonly="1"/>
+                            <field name="mh_velox_charge_amount" readonly="1"/>
+                            <field name="mh_velox_charged_at" readonly="1"/>
+                        </group>
+                    </group>
+                </page>
+            </xpath>
+
+        </field>
+    </record>
+</odoo>
