@@ -1,0 +1,5 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_mh_velox_charge_wizard,access_mh_velox_charge_wizard,model_mh_velox_charge_wizard,base.group_user,1,1,1,1
+access_mh_velox_refund_confirm_wizard,access_mh_velox_refund_confirm_wizard,model_mh_velox_refund_confirm_wizard,base.group_user,1,1,1,1
+access_mh_sale_confirm_payment,access_mh_sale_confirm_payment,model_mh_sale_confirm_payment,base.group_user,1,1,1,1
+access_mh_velox_card_expiry_wizard,access_mh_velox_card_expiry_wizard,model_mh_velox_card_expiry_wizard,base.group_user,1,1,1,1
