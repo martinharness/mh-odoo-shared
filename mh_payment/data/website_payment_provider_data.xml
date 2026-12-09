@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <function model="ir.model.data" name="write">
+        <function model="ir.model.data" name="search">
+            <value eval="[('module', '=', 'mh_payment'), ('name', 'in', ['payment_provider_interac_etransfer', 'payment_method_interac_etransfer', 'payment_provider_net_30', 'payment_method_net_30'])]"/>
+        </function>
+        <value eval="{'noupdate': False}"/>
+    </function>
+
+    <record id="payment_provider_interac_etransfer" model="payment.provider">
+        <field name="name">e-Transfer</field>
+        <field name="code">custom</field>
+        <field name="custom_mode">wire_transfer</field>
+        <field name="company_id" ref="base.main_company"/>
+        <field name="redirect_form_view_id" ref="payment_custom.redirect_form"/>
+    </record>
+
+    <record id="payment_method_interac_etransfer" model="payment.method">
+        <field name="name">e-Transfer</field>
+        <field name="code">interac_etransfer</field>
+        <field name="sequence">1000</field>
+        <field name="support_tokenization">False</field>
+        <field name="support_express_checkout">False</field>
+        <field name="support_manual_capture">none</field>
+        <field name="support_refund">none</field>
+        <!-- Logo shown beside e-Transfer at checkout. Blank here: supply your own
+             artwork, and note that the Interac mark is a registered trademark. -->
+        <field name="image">iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+/p9sAAAAASUVORK5CYII=</field>
+        <field name="provider_ids" eval="[(4, ref('payment_provider_interac_etransfer'))]"/>
+    </record>
+
+    <record id="payment_provider_interac_etransfer" model="payment.provider">
+        <field name="payment_method_ids" eval="[(6, 0, [ref('payment_method_interac_etransfer')])]"/>
+        <field name="pending_msg" type="html">
+            <div>
+                <p>Your order has been submitted.</p>
+                <p>Please send your e-Transfer payment after checkout. We will process the order once payment is received.</p>
+            </div>
+        </field>
+    </record>
+
+    <record id="payment_provider_net_30" model="payment.provider">
+        <field name="name">Net 30</field>
+        <field name="code">custom</field>
+        <field name="custom_mode">wire_transfer</field>
+        <field name="company_id" ref="base.main_company"/>
+        <field name="redirect_form_view_id" ref="payment_custom.redirect_form"/>
+    </record>
+
+    <record id="payment_method_net_30" model="payment.method">
+        <field name="name">Net 30</field>
+        <field name="code">net_30</field>
+        <field name="sequence">1010</field>
+        <field name="support_tokenization">False</field>
+        <field name="support_express_checkout">False</field>
+        <field name="support_manual_capture">none</field>
+        <field name="support_refund">none</field>
+        <field name="image">iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+/p9sAAAAASUVORK5CYII=</field>
+        <field name="provider_ids" eval="[(4, ref('payment_provider_net_30'))]"/>
+    </record>
+
+    <record id="payment_provider_net_30" model="payment.provider">
+        <field name="payment_method_ids" eval="[(6, 0, [ref('payment_method_net_30')])]"/>
+        <field name="mh_confirm_sale_order" eval="True"/>
+        <field name="pending_msg" type="html">
+            <div>
+                <p>Your order has been submitted with Net 30 terms.</p>
+                <p>We will process the order and invoice it according to your approved payment terms.</p>
+            </div>
+        </field>
+    </record>
+</odoo>

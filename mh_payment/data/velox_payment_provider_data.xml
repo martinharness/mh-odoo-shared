@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+    <record id="payment_provider_velox" model="payment.provider">
+        <field name="name">Velox</field>
+        <field name="code">velox</field>
+        <field name="company_id" ref="base.main_company"/>
+        <field name="state">disabled</field>
+        <field name="is_published">False</field>
+        <field name="allow_tokenization">True</field>
+        <field name="capture_manually">True</field>
+    </record>
+</odoo>

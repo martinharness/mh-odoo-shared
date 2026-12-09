@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!--
+        Odoo only auto-creates the account.payment.method for providers installed through the
+        standard payment_* module lifecycle (_setup_provider). mh_payment registers the 'velox'
+        code manually, so without this call there is no account.payment.method with code 'velox',
+        the provider's journal never gets a payment method line, and account_payment's
+        _create_payment() fails during transaction post-processing: transactions stay "done" but
+        no account.payment is created, invoices are not reconciled, and quotations are not
+        confirmed.
+
+        _setup_payment_method() is idempotent (it searches by code first) and runs on every
+        install and upgrade.
+    -->
+    <function model="payment.provider" name="_setup_payment_method">
+        <value>velox</value>
+    </function>
+</odoo>

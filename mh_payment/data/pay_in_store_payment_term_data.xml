@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+    <!--
+        Payment term put on website orders paid with Pay in Store (the
+        website_sale_collect on-site provider). Due immediately (Odoo's default
+        single 100% line). Rename or edit it freely; it is not overwritten on
+        upgrade. To use another term instead, set that term's "Website Payment
+        Provider" to Pay in Store - a term linked that way wins.
+    -->
+    <record id="payment_term_pay_in_store" model="account.payment.term">
+        <field name="name">Pay in Store</field>
+        <field name="note">Payment due at pickup in store.</field>
+    </record>
+</odoo>

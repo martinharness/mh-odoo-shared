@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!--
+        PayPal (Manual) is a custom (wire-transfer style) provider. When it was
+        created Odoo linked it to the e-Transfer payment method, so at checkout it
+        showed e-Transfer's Interac logo. It gets its own "PayPal" method here,
+        with the PayPal logo that ships with Odoo, and the function below links it
+        to the PayPal provider(s) in place of e-Transfer (on every upgrade, so it
+        stays that way; Odoo's form does not let this link be edited by hand).
+    -->
+    <record id="payment_method_paypal_manual" model="payment.method">
+        <field name="name">PayPal</field>
+        <field name="code">paypal_manual</field>
+        <field name="sequence">1005</field>
+        <field name="support_tokenization">False</field>
+        <field name="support_express_checkout">False</field>
+        <field name="support_manual_capture">none</field>
+        <field name="support_refund">none</field>
+        <field name="image" type="base64" file="payment/static/img/paypal.png"/>
+    </record>
+
+    <function model="payment.provider" name="_mh_link_paypal_manual_payment_method"/>
+</odoo>

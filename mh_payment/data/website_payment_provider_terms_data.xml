@@ -1,0 +1,84 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!--
+        Additional credit-term website payment providers, built on the same
+        custom / wire_transfer pattern as Net 30. Each one is flagged with
+        `mh_confirm_sale_order` so checkout produces a confirmed sales order
+        rather than a quotation awaiting payment.
+
+        After installing, link each provider to its payment term under
+        Accounting > Configuration > Payment Terms:
+            "Due on Receipt" -> Due on Receipt provider
+            "20 Days"        -> Net 20 provider
+    -->
+    <function model="ir.model.data" name="write">
+        <function model="ir.model.data" name="search">
+            <value eval="[('module', '=', 'mh_payment'), ('name', 'in', ['payment_provider_net_20', 'payment_method_net_20', 'payment_provider_due_on_receipt', 'payment_method_due_on_receipt'])]"/>
+        </function>
+        <value eval="{'noupdate': False}"/>
+    </function>
+
+    <!-- ============================ Net 20 ============================ -->
+    <record id="payment_provider_net_20" model="payment.provider">
+        <field name="name">Net 20</field>
+        <field name="code">custom</field>
+        <field name="custom_mode">wire_transfer</field>
+        <field name="company_id" ref="base.main_company"/>
+        <field name="redirect_form_view_id" ref="payment_custom.redirect_form"/>
+    </record>
+
+    <record id="payment_method_net_20" model="payment.method">
+        <field name="name">Net 20</field>
+        <field name="code">net_20</field>
+        <field name="sequence">1015</field>
+        <field name="support_tokenization">False</field>
+        <field name="support_express_checkout">False</field>
+        <field name="support_manual_capture">none</field>
+        <field name="support_refund">none</field>
+        <field name="image">iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+/p9sAAAAASUVORK5CYII=</field>
+        <field name="provider_ids" eval="[(4, ref('payment_provider_net_20'))]"/>
+    </record>
+
+    <record id="payment_provider_net_20" model="payment.provider">
+        <field name="payment_method_ids" eval="[(6, 0, [ref('payment_method_net_20')])]"/>
+        <field name="mh_confirm_sale_order" eval="True"/>
+        <field name="pending_msg" type="html">
+            <div>
+                <p>Your order has been submitted with Net 20 terms.</p>
+                <p>We will process the order and invoice it according to your approved payment terms.</p>
+            </div>
+        </field>
+    </record>
+
+    <!-- ======================== Due on Receipt ======================== -->
+    <record id="payment_provider_due_on_receipt" model="payment.provider">
+        <field name="name">Due on Receipt</field>
+        <field name="code">custom</field>
+        <field name="custom_mode">wire_transfer</field>
+        <field name="company_id" ref="base.main_company"/>
+        <field name="redirect_form_view_id" ref="payment_custom.redirect_form"/>
+    </record>
+
+    <record id="payment_method_due_on_receipt" model="payment.method">
+        <field name="name">Due on Receipt</field>
+        <field name="code">due_on_receipt</field>
+        <field name="sequence">1020</field>
+        <field name="support_tokenization">False</field>
+        <field name="support_express_checkout">False</field>
+        <field name="support_manual_capture">none</field>
+        <field name="support_refund">none</field>
+        <field name="image">iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+/p9sAAAAASUVORK5CYII=</field>
+        <field name="provider_ids" eval="[(4, ref('payment_provider_due_on_receipt'))]"/>
+    </record>
+
+    <record id="payment_provider_due_on_receipt" model="payment.provider">
+        <field name="payment_method_ids" eval="[(6, 0, [ref('payment_method_due_on_receipt')])]"/>
+        <field name="mh_confirm_sale_order" eval="True"/>
+        <field name="pending_msg" type="html">
+            <div>
+                <p>Your order has been submitted with Due on Receipt terms.</p>
+                <p>We will process the order and invoice it according to your approved payment terms. Payment is due when you receive the invoice.</p>
+            </div>
+        </field>
+    </record>
+</odoo>

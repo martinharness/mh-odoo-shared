@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!--
+        mh_payment.payment_provider_velox is a noupdate record, so <record> writes against it are
+        skipped on module upgrade. Use a <function> call instead so the card payment method link
+        and the tokenization/capture flags are (re)applied on every install and upgrade.
+    -->
+    <function model="payment.provider" name="write">
+        <value eval="[ref('mh_payment.payment_provider_velox')]"/>
+        <value eval="{
+            'payment_method_ids': [(4, ref('payment.payment_method_card'))],
+            'allow_tokenization': True,
+            'capture_manually': True,
+        }"/>
+    </function>
+</odoo>

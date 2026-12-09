@@ -1,0 +1,88 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!--
+        Payment-method-aware quotation email.
+
+        Overrides the core "Sales: Send Quotation" template
+        (sale.email_template_edi_sale). For orders whose payment term maps to the
+        e-Transfer or PayPal website provider, the subject and body become a payment
+        request tailored to that method. For every other order the wording is
+        unchanged from the standard Odoo quotation email.
+
+        The core template's ir.model.data is flagged noupdate="1", which makes
+        Odoo skip this override on upgrade. migrations/19.0.1.4.2/pre-migrate.py
+        clears that flag before the data files load, so this record applies (and
+        re-applies) on every upgrade. On a fresh install the record loads in init
+        mode, where the flag is not consulted, so no migration is needed there.
+    -->
+    <record id="sale.email_template_edi_sale" model="mail.template">
+        <field name="subject">{{ object.company_id.name }} {{ object.mh_quote_subject_word }} (Ref {{ object.name or 'n/a' }})</field>
+        <field name="body_html" type="html">
+            <div style="margin: 0px; padding: 0px;">
+                <p style="margin: 0px; padding: 0px; font-size: 13px;">
+                    <t t-set="doc_name" t-value="'quotation' if object.state in ('draft', 'sent') else 'order'"/>
+                    Hello,
+                    <br/><br/>
+                    Your <t t-out="doc_name or ''">quotation</t> <span style="font-weight: bold;" t-out="object.name or ''">S00052</span>
+                    <t t-if="object.origin">
+                        (with reference: <t t-out="object.origin or ''">S00052</t> )
+                    </t>
+                    amounting in <span style="font-weight: bold;" t-out="format_amount(object.amount_total, object.currency_id) or ''">$ 10.00</span>
+                    <t t-if="object.mh_quote_pay_kind in ('etransfer', 'paypal')">is ready for payment.</t>
+                    <t t-else="">is ready for review.</t>
+                </p>
+
+                <t t-if="object.mh_quote_pay_kind == 'etransfer'">
+                    <div style="border:1px solid #d0d5dd; border-radius:6px; padding:16px; margin:4px 0 16px; background:#f8fafc;">
+                        <p style="margin:0 0 10px; padding:0; font-size:15px; font-weight:bold; color:#1d4ed8;">Payment by Interac e-Transfer</p>
+                        <p style="margin:0 0 6px; padding:0; font-size:13px;">Please send an Interac e-Transfer for
+                            <span style="font-weight:bold;" t-out="format_amount(object.amount_total, object.currency_id) or ''">$ 10.00</span> to:</p>
+                        <p style="margin:0 0 10px; padding:0; font-size:16px; font-weight:bold;" t-out="object.mh_quote_payment_provider_id.mh_etransfer_email or ''">accounting@example.com</p>
+                        <p style="margin:0 0 6px; padding:0; font-size:13px;">In the e-Transfer
+                            <span style="font-weight:bold;">message / memo</span> field, please include your order reference
+                            <span style="font-weight:bold;" t-out="object.name or ''">S00052</span> so we can match your payment.</p>
+                        <p style="margin:10px 0 0; padding:0; font-size:12px; color:#475467;">Prefer to pay by credit card?
+                            <a t-att-href="(object.get_base_url() or '') + object.get_portal_url()" style="color:#1d4ed8; text-decoration:underline;">View &amp; pay this quotation online</a>.</p>
+                    </div>
+                </t>
+
+                <t t-if="object.mh_quote_pay_kind == 'paypal'">
+                    <div style="border:1px solid #d0d5dd; border-radius:6px; padding:16px; margin:4px 0 16px; background:#f8fafc;">
+                        <p style="margin:0 0 10px; padding:0; font-size:15px; font-weight:bold; color:#0070ba;">Payment by PayPal</p>
+                        <p style="margin:0 0 12px; padding:0; font-size:13px;">Click the button below to pay
+                            <span style="font-weight:bold;" t-out="format_amount(object.amount_total, object.currency_id) or ''">$ 10.00</span> securely with PayPal:</p>
+                        <p style="margin:0 0 12px; padding:0;">
+                            <a t-att-href="object.mh_paypal_me_url" style="display:inline-block; background:#0070ba; color:#ffffff; text-decoration:none; padding:11px 24px; border-radius:6px; font-size:14px; font-weight:bold;">Pay <t t-out="format_amount(object.amount_total, object.currency_id) or ''">$ 10.00</t> with PayPal</a>
+                        </p>
+                        <p style="margin:10px 0 0; padding:0; font-size:12px; color:#475467;">Prefer to pay by credit card?
+                            <a t-att-href="(object.get_base_url() or '') + object.get_portal_url()" style="color:#1d4ed8; text-decoration:underline;">View &amp; pay this quotation online</a>.</p>
+                    </div>
+                </t>
+
+                <p style="margin: 0px; padding: 0px; font-size: 13px;">
+                    <t t-set="documents" t-value="object._get_product_documents()"/>
+                    <t t-if="documents">
+                        <t t-if="len(documents) &gt; 1">
+                            Here are some additional documents that may interest you:
+                        </t>
+                        <t t-else="">
+                            Here is an additional document that may interest you:
+                        </t>
+                        <ul style="margin-bottom: 0;">
+                            <t t-foreach="documents" t-as="document">
+                                <li style="font-size: 13px;">
+                                    <a t-out="document.ir_attachment_id.name" t-att-href="object.get_portal_url('/document/' + str(document.id))" t-att-target="target">Document</a>
+                                </li>
+                            </t>
+                        </ul>
+                        <br/>
+                    </t>
+                    Do not hesitate to contact us if you have any questions.
+                    <t t-if="not is_html_empty(object.user_id.signature)" data-o-mail-quote-container="1">
+                        <div data-o-mail-quote="1">--<br data-o-mail-quote="1"/><t t-out="object.user_id.signature or ''" data-o-mail-quote="1">Mitchell Admin</t></div>
+                    </t>
+                </p>
+            </div>
+        </field>
+    </record>
+</odoo>
