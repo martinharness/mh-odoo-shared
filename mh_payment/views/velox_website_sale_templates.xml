@@ -1,0 +1,234 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <template id="website_sale_payment_velox_card_on_file" inherit_id="website_sale.payment" name="Velox Card on File Checkout">
+        <xpath expr="//div[@id='payment_method']" position="before">
+            <t t-set="mh_velox_is_public_user" t-value="request.env.user.id == request.website.user_id.id"/>
+            <t t-set="mh_velox_provider" t-value="request.env['payment.provider'].sudo().search([('code', '=', 'velox'), ('state', '!=', 'disabled')], limit=1)"/>
+            <t t-if="mh_velox_provider and not mh_velox_is_public_user" t-set="hide_payment_button" t-value="False"/>
+
+            <div t-if="mh_velox_provider and not mh_velox_is_public_user"
+                 id="mh_velox_checkout_card_on_file"
+                 class="card mb-4"
+                 t-att-data-tokenization-key="mh_velox_provider.velox_public_tokenization_key">
+                <style>
+                    .mh-velox-hosted-field {height: 42px; padding: 9px 12px; background: #fff; border: 1px solid #ced4da; border-radius: .375rem; overflow: hidden;}
+                    .mh-velox-hosted-field iframe {display: block !important; width: 100% !important; height: 22px !important; min-height: 22px !important; border: 0 !important; background: transparent !important;}
+                    .mh-velox-option {border: 1px solid #dee2e6; border-radius: 6px; padding: 12px; margin-bottom: 10px;}
+                    .mh-velox-new-card-fields.d-none {display: none !important;}
+                </style>
+
+                <div class="card-header"><strong>Credit Card</strong></div>
+                <div class="card-body">
+                    <div t-if="request.params.get('velox_error')" class="alert alert-danger" role="alert">
+                        <t t-out="request.params.get('velox_error')"/>
+                    </div>
+                    <div id="mh_velox_checkout_error" class="alert alert-danger d-none" role="alert"></div>
+
+                    <t t-set="mh_velox_partner" t-value="request.env.user.partner_id.commercial_partner_id"/>
+                    <t t-set="mh_velox_tokens" t-value="request.env['payment.token'].sudo().search([('provider_id', '=', mh_velox_provider.id), ('partner_id', '=', mh_velox_partner.id), ('active', '=', True)])"/>
+
+                    <p class="text-muted">
+                        Your card will be verified now with a temporary authorization and immediate void. We will charge the selected card when your order ships.
+                    </p>
+
+                    <form id="mh_velox_checkout_form" action="/shop/velox/card_on_file/confirm" method="post">
+                        <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                        <input type="hidden" name="payment_token"/>
+                        <input type="hidden" name="card_brand"/>
+                        <input type="hidden" name="card_last4"/>
+                        <input type="hidden" name="expiry_month"/>
+                        <input type="hidden" name="expiry_year"/>
+
+                        <div t-if="mh_velox_tokens" class="mh-velox-option">
+                            <label class="form-check-label d-flex align-items-center gap-2">
+                                <input class="form-check-input mh-velox-mode" type="radio" name="velox_payment_mode" value="existing" checked="checked"/>
+                                <strong>Use saved card</strong>
+                            </label>
+                            <select id="mh_velox_checkout_token_id" name="token_id" class="form-select mt-2">
+                                <option value="">Select a saved card...</option>
+                                <option t-foreach="mh_velox_tokens" t-as="token" t-att-value="token.id">
+                                    <t t-out="token._mh_velox_display_name()"/>
+                                </option>
+                            </select>
+                        </div>
+
+                        <div class="mh-velox-option">
+                            <label class="form-check-label d-flex align-items-center gap-2">
+                                <input class="form-check-input mh-velox-mode" type="radio" name="velox_payment_mode" value="new" t-att-checked="'checked' if not mh_velox_tokens else None"/>
+                                <strong>Use a new card</strong>
+                            </label>
+                            <div id="mh_velox_new_card_fields" t-attf-class="mh-velox-new-card-fields mt-3 #{'' if not mh_velox_tokens else 'd-none'}">
+                                <div class="mb-3">
+                                    <label class="form-label">Card Number</label>
+                                    <div id="mh_velox_checkout_ccnumber" class="form-control mh-velox-hosted-field"></div>
+                                </div>
+                                <div class="row">
+                                    <div class="col-md-6 mb-3">
+                                        <label class="form-label">Expiry</label>
+                                        <div id="mh_velox_checkout_ccexp" class="form-control mh-velox-hosted-field"></div>
+                                    </div>
+                                    <div class="col-md-6 mb-3">
+                                        <label class="form-label">CVV</label>
+                                        <div id="mh_velox_checkout_cvv" class="form-control mh-velox-hosted-field"></div>
+                                    </div>
+                                </div>
+                                <div class="form-text">This card will be saved to your account for future orders.</div>
+                            </div>
+                        </div>
+
+                        <button id="mh_velox_checkout_submit" type="button" class="btn btn-primary w-100">Place Order</button>
+                        <button id="mh_velox_checkout_tokenize_trigger" type="button" class="d-none">Tokenize</button>
+                    </form>
+                </div>
+            </div>
+
+            <script t-if="mh_velox_provider and not mh_velox_is_public_user" type="text/javascript">
+                <![CDATA[
+                (function () {
+                    "use strict";
+                    var collectConfigured = false;
+                    var collectLoading = false;
+                    // Browser-side card problems are logged on the order's chatter
+                    // (/shop/velox/checkout_error) once the customer has pressed
+                    // Place Order, so a failed attempt is not mistaken for an
+                    // abandoned cart. Deduplicated and capped per page load.
+                    var submitAttempted = false;
+                    var reportedMessages = {};
+                    var reportCount = 0;
+                    var REPORT_LIMIT = 5;
+
+                    function selectedMode() {
+                        var checked = document.querySelector('input[name="velox_payment_mode"]:checked');
+                        return checked ? checked.value : "existing";
+                    }
+                    function reportError(stage, message) {
+                        if (!message || reportCount >= REPORT_LIMIT) { return; }
+                        var key = stage + "|" + message;
+                        if (reportedMessages[key]) { return; }
+                        reportedMessages[key] = true;
+                        reportCount += 1;
+                        try {
+                            fetch("/shop/velox/checkout_error", {
+                                method: "POST",
+                                headers: {"Content-Type": "application/json"},
+                                credentials: "same-origin",
+                                keepalive: true,
+                                body: JSON.stringify({
+                                    jsonrpc: "2.0",
+                                    method: "call",
+                                    params: {stage: stage, message: String(message), mode: selectedMode()}
+                                })
+                            }).catch(function () {});
+                        } catch (e) { /* logging must never block checkout */ }
+                    }
+                    function showError(message, stage) {
+                        var box = document.querySelector("#mh_velox_checkout_error");
+                        if (!box) { alert(message); }
+                        else {
+                            box.textContent = message;
+                            box.classList.remove("d-none");
+                        }
+                        if (stage && (submitAttempted || stage === "load")) { reportError(stage, message); }
+                    }
+                    function clearError() {
+                        var box = document.querySelector("#mh_velox_checkout_error");
+                        if (box) { box.textContent = ""; box.classList.add("d-none"); }
+                    }
+                    function setValue(form, name, value) {
+                        var input = form.querySelector('input[name="' + name + '"]');
+                        if (input) { input.value = value || ""; }
+                    }
+                    function normalizeExpiry(value) {
+                        var digits = String(value || "").replace(/\D/g, "");
+                        return digits.length >= 4 ? {month: digits.slice(0, 2), year: digits.slice(2)} : {month: "", year: ""};
+                    }
+                    function updateModeDisplay() {
+                        var fields = document.querySelector("#mh_velox_new_card_fields");
+                        if (!fields) { return; }
+                        fields.classList.toggle("d-none", selectedMode() !== "new");
+                        if (selectedMode() === "new") { loadCollectJs(); }
+                    }
+                    function configureCollect() {
+                        if (!window.CollectJS || collectConfigured) { return; }
+                        collectConfigured = true;
+                        window.CollectJS.configure({
+                            paymentSelector: "#mh_velox_checkout_tokenize_trigger",
+                            paymentType: "cc",
+                            variant: "inline",
+                            styleSniffer: false,
+                            fields: {
+                                ccnumber: {selector: "#mh_velox_checkout_ccnumber", title: "Card Number", placeholder: "0000 0000 0000 0000"},
+                                ccexp: {selector: "#mh_velox_checkout_ccexp", title: "Card Expiration", placeholder: "MM / YY"},
+                                cvv: {display: "show", selector: "#mh_velox_checkout_cvv", title: "CVV", placeholder: "CVV"}
+                            },
+                            callback: function (response) {
+                                var form = document.querySelector("#mh_velox_checkout_form");
+                                var token = response && (response.token || response.payment_token);
+                                if (!form || !token) { showError("Velox did not return a payment token. Please check the card details and try again.", "tokenize"); return; }
+                                var card = response.card || {};
+                                var digits = String(card.number || card.masked_number || "").replace(/\D/g, "");
+                                var expiry = normalizeExpiry(card.exp || card.expiration || card.expiry || "");
+                                setValue(form, "payment_token", token);
+                                setValue(form, "card_brand", card.type || card.brand || "");
+                                setValue(form, "card_last4", card.last4 || (digits.length >= 4 ? digits.slice(-4) : ""));
+                                setValue(form, "expiry_month", expiry.month);
+                                setValue(form, "expiry_year", expiry.year);
+                                form.submit();
+                            },
+                            validationCallback: function (field, status, message) {
+                                if (status === false && message) { showError(message, "card details" + (field ? " - " + field : "")); }
+                            },
+                            timeoutDuration: 10000,
+                            timeoutCallback: function () { showError("Velox tokenization timed out. Please check the card details and try again.", "tokenize timeout"); }
+                        });
+                    }
+                    function loadCollectJs() {
+                        var container = document.querySelector("#mh_velox_checkout_card_on_file");
+                        if (!container) { return; }
+                        if (window.CollectJS) { configureCollect(); return; }
+                        if (collectLoading) { return; }
+                        var key = container.dataset.tokenizationKey;
+                        if (!key) { showError("Velox public tokenization key is missing.", "load"); return; }
+                        collectLoading = true;
+                        var script = document.createElement("script");
+                        script.type = "text/javascript";
+                        script.src = "https://velox.transactiongateway.com/token/Collect.js";
+                        script.setAttribute("data-tokenization-key", key);
+                        script.setAttribute("data-variant", "inline");
+                        script.onload = function () { collectLoading = false; configureCollect(); };
+                        script.onerror = function () { collectLoading = false; showError("Velox Collect.js could not be loaded. Please refresh the page and try again.", "load"); };
+                        document.head.appendChild(script);
+                    }
+                    function handleSubmit() {
+                        submitAttempted = true;
+                        clearError();
+                        var form = document.querySelector("#mh_velox_checkout_form");
+                        if (!form) { return; }
+                        if (selectedMode() === "existing") {
+                            var select = document.querySelector("#mh_velox_checkout_token_id");
+                            if (!select || !select.value) { showError("Please select a saved card or choose Use a new card."); return; }
+                            form.submit();
+                            return;
+                        }
+                        loadCollectJs();
+                        if (!window.CollectJS || !collectConfigured) { showError("Velox card fields are still loading. Please wait a moment and try again.", "fields loading"); return; }
+                        if (typeof window.CollectJS.startPaymentRequest === "function") { window.CollectJS.startPaymentRequest(); }
+                        else { document.querySelector("#mh_velox_checkout_tokenize_trigger").click(); }
+                    }
+                    function init() {
+                        document.querySelectorAll(".mh-velox-mode").forEach(function (radio) { radio.addEventListener("change", updateModeDisplay); });
+                        var submit = document.querySelector("#mh_velox_checkout_submit");
+                        if (submit) { submit.addEventListener("click", handleSubmit); }
+                        updateModeDisplay();
+                    }
+                    if (document.readyState === "loading") { document.addEventListener("DOMContentLoaded", init); } else { init(); }
+                })();
+                ]]>
+            </script>
+
+            <div t-if="mh_velox_provider and mh_velox_is_public_user" class="alert alert-info" role="status">
+                Sign in to use a saved card or enter a new card for charge-at-shipping checkout.
+            </div>
+        </xpath>
+    </template>
+</odoo>

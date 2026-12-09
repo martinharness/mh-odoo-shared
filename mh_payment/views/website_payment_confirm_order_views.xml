@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="payment_provider_form_confirm_sale_order" model="ir.ui.view">
+        <field name="name">payment.provider.form.mh.confirm.sale.order</field>
+        <field name="model">payment.provider</field>
+        <field name="inherit_id" ref="payment.payment_provider_form"/>
+        <field name="arch" type="xml">
+            <field name="maximum_amount" position="after">
+                <field name="mh_confirm_sale_order"/>
+            </field>
+        </field>
+    </record>
+
+    <record id="payment_provider_list_confirm_sale_order" model="ir.ui.view">
+        <field name="name">payment.provider.list.mh.confirm.sale.order</field>
+        <field name="model">payment.provider</field>
+        <field name="inherit_id" ref="payment.payment_provider_list"/>
+        <field name="arch" type="xml">
+            <field name="state" position="before">
+                <field name="mh_confirm_sale_order" optional="show"/>
+            </field>
+        </field>
+    </record>
+</odoo>

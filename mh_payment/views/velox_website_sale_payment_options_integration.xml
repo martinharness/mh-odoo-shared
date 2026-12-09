@@ -1,0 +1,176 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <template id="website_sale_payment_options_velox_integration"
+              inherit_id="website_sale.payment"
+              priority="30"
+              name="Velox Website Payment Options Integration">
+        <xpath expr="//div[@id='mh_velox_checkout_card_on_file']" position="before">
+            <t t-set="mh_velox_checkout_partner" t-value="request.env.user.partner_id.commercial_partner_id"/>
+            <t t-set="mh_velox_payment_term" t-value="mh_velox_checkout_partner.property_payment_term_id if mh_velox_checkout_partner else False"/>
+            <t t-set="mh_velox_has_term_provider_field" t-value="mh_velox_payment_term and 'website_payment_provider_id' in mh_velox_payment_term._fields"/>
+            <t t-set="mh_velox_term_provider" t-value="mh_velox_payment_term.website_payment_provider_id if mh_velox_has_term_provider_field else request.env['payment.provider']"/>
+            <!-- Pay in Store (on-site provider, Pick up in Store orders only) is offered alongside
+                 the card, so a card-only customer must still see the regular payment options. -->
+            <t t-set="mh_pay_in_store_offered" t-value="bool((providers_sudo or request.env['payment.provider']).filtered(lambda p: p.code == 'custom' and p.custom_mode == 'on_site'))"/>
+            <t t-set="mh_velox_takeover_checkout" t-value="mh_velox_provider and mh_velox_term_provider and mh_velox_term_provider.id == mh_velox_provider.id and not mh_velox_is_public_user and not mh_pay_in_store_offered"/>
+            <t t-if="not mh_velox_takeover_checkout" t-set="hide_payment_button" t-value="False"/>
+        </xpath>
+
+        <xpath expr="//div[@id='mh_velox_checkout_card_on_file']" position="attributes">
+            <attribute name="t-if">mh_velox_provider and not mh_velox_is_public_user</attribute>
+            <attribute name="t-att-data-takeover-checkout">'1' if mh_velox_takeover_checkout else '0'</attribute>
+        </xpath>
+
+        <xpath expr="//div[@id='mh_velox_checkout_card_on_file']/style" position="after">
+            <style t-if="not mh_velox_takeover_checkout">
+                #payment_method {display: block !important;}
+                #o_payment_submit_button, .o_payment_submit_button {display: inline-block !important;}
+                #mh_velox_checkout_card_on_file.mh-velox-details-panel {border: 0; box-shadow: none; margin: 8px 0 16px 0;}
+                #mh_velox_checkout_card_on_file.mh-velox-details-panel .card-header {display: none !important;}
+                #mh_velox_checkout_card_on_file.mh-velox-details-panel.mh-velox-details-hidden {display: none !important;}
+                #mh_velox_checkout_card_on_file.mh-velox-details-panel .card-body {border: 1px solid #dee2e6; border-radius: 6px; padding: 16px;}
+                .mh-velox-choice-row {align-items: center; border: 1px solid #dee2e6; border-radius: 6px; cursor: pointer; display: flex; gap: 10px; margin-bottom: 12px; padding: 16px;}
+                .mh-velox-choice-row input {cursor: pointer; flex: 0 0 auto;}
+                .mh-velox-choice-row span {font-weight: 600;}
+            </style>
+        </xpath>
+
+        <xpath expr="//div[@id='payment_method']" position="inside">
+            <label t-if="mh_velox_provider and not mh_velox_is_public_user"
+                   id="mh_velox_choice_row"
+                   class="mh-velox-choice-row"
+                   for="mh_velox_payment_selector">
+                <input id="mh_velox_payment_selector" type="radio" name="mh_checkout_payment_choice" value="velox"/>
+                <span>Credit Card</span>
+                <!-- Card brand logos, from Odoo's own payment method records (same look as the other options). -->
+                <span class="ms-auto gap-1 flex-wrap d-flex">
+                    <t t-foreach="['payment.payment_method_visa', 'payment.payment_method_mastercard', 'payment.payment_method_amex', 'payment.payment_method_discover']" t-as="mh_card_xmlid">
+                        <t t-set="mh_card_pm" t-value="request.env.ref(mh_card_xmlid, raise_if_not_found=False)"/>
+                        <t t-if="mh_card_pm" t-call="payment.form_logo">
+                            <t t-set="logo_pm_sudo" t-value="mh_card_pm.sudo()"/>
+                        </t>
+                    </t>
+                </span>
+            </label>
+        </xpath>
+
+        <xpath expr="//div[@id='payment_method']" position="after">
+            <script t-if="not mh_velox_takeover_checkout" type="text/javascript">
+                <![CDATA[
+                (function () {
+                    "use strict";
+                    function getCard() { return document.querySelector("#mh_velox_checkout_card_on_file"); }
+                    function getSection() { return document.querySelector("#payment_method"); }
+                    function getVeloxSelector() { return document.querySelector("#mh_velox_payment_selector"); }
+                    function normalizedText(element) {
+                        if (!element) { return ""; }
+                        if (element.tagName === "INPUT") { return (element.value || "").replace(/\s+/g, " ").trim(); }
+                        return (element.textContent || "").replace(/\s+/g, " ").trim();
+                    }
+                    function standardRadios() {
+                        return Array.prototype.filter.call(document.querySelectorAll("#payment_method input[type='radio']"), function (radio) {
+                            return radio.id !== "mh_velox_payment_selector";
+                        });
+                    }
+                    function isCheckoutSubmitButton(element) {
+                        if (!element || element.closest("#mh_velox_checkout_form")) { return false; }
+                        var id = element.id || "";
+                        var className = element.className || "";
+                        var text = normalizedText(element).toLowerCase();
+                        return id === "o_payment_submit_button"
+                            || String(className).indexOf("o_payment_submit_button") !== -1
+                            || text === "pay now"
+                            || text === "place order";
+                    }
+                    function odooSubmitButtons() {
+                        return Array.prototype.filter.call(
+                            document.querySelectorAll("#o_payment_submit_button, .o_payment_submit_button, button, a, input[type='submit'], input[type='button']"),
+                            isCheckoutSubmitButton
+                        );
+                    }
+                    function renameOdooSubmitButtons() {
+                        odooSubmitButtons().forEach(function (element) {
+                            if (element.tagName === "INPUT") {
+                                if ((element.value || "").trim().toLowerCase() === "pay now") {
+                                    element.value = "Place Order";
+                                }
+                                return;
+                            }
+                            if (normalizedText(element).toLowerCase() === "pay now") {
+                                element.textContent = "Place Order";
+                            }
+                        });
+                    }
+                    function show(element) {
+                        element.classList.remove("d-none");
+                        element.style.removeProperty("display");
+                        element.removeAttribute("aria-hidden");
+                    }
+                    function hide(element) {
+                        element.classList.add("d-none");
+                        element.style.setProperty("display", "none", "important");
+                        element.setAttribute("aria-hidden", "true");
+                    }
+                    function showOdooSubmitButtons(visible) {
+                        renameOdooSubmitButtons();
+                        odooSubmitButtons().forEach(function (element) { visible ? show(element) : hide(element); });
+                    }
+                    function placeCard(card) {
+                        var section = getSection();
+                        if (!section || !card || card.dataset.mhVeloxDetailsPlaced) { return; }
+                        card.dataset.mhVeloxDetailsPlaced = "1";
+                        card.classList.add("mh-velox-details-panel");
+                        section.parentNode.insertBefore(card, section.nextSibling);
+                    }
+                    function setVeloxSelected(selected) {
+                        var card = getCard();
+                        var selector = getVeloxSelector();
+                        if (!selector) { showOdooSubmitButtons(true); return; }
+                        selector.checked = selected;
+                        if (card) { card.classList.toggle("mh-velox-details-hidden", !selected); }
+                        showOdooSubmitButtons(!selected);
+                        if (selected) { standardRadios().forEach(function (radio) { radio.checked = false; }); }
+                    }
+                    function wireEvents() {
+                        var selector = getVeloxSelector();
+                        if (selector && !selector.dataset.mhVeloxChoiceBound) {
+                            selector.dataset.mhVeloxChoiceBound = "1";
+                            selector.addEventListener("change", function () { if (selector.checked) { setVeloxSelected(true); } });
+                        }
+                        standardRadios().forEach(function (radio) {
+                            if (radio.dataset.mhVeloxChoiceBound) { return; }
+                            radio.dataset.mhVeloxChoiceBound = "1";
+                            radio.addEventListener("change", function () { if (radio.checked) { setVeloxSelected(false); } });
+                        });
+                    }
+                    function hasVisibleVeloxError(card) {
+                        return !!(card && card.querySelector(".alert-danger:not(.d-none)"));
+                    }
+                    function syncPaymentChoices() {
+                        renameOdooSubmitButtons();
+                        var section = getSection();
+                        if (section) { show(section); }
+                        var card = getCard();
+                        var selector = getVeloxSelector();
+                        var radios = standardRadios();
+                        if (card) { placeCard(card); }
+                        wireEvents();
+                        if (!selector) { showOdooSubmitButtons(true); return; }
+                        var hasStandardSelection = radios.some(function (radio) { return radio.checked; });
+                        var shouldSelectVelox = selector.checked || !radios.length || hasVisibleVeloxError(card);
+                        if (shouldSelectVelox) { setVeloxSelected(true); return; }
+                        if (!hasStandardSelection && radios.length) { radios[0].checked = true; }
+                        setVeloxSelected(false);
+                    }
+                    if (document.readyState === "loading") { document.addEventListener("DOMContentLoaded", syncPaymentChoices); } else { syncPaymentChoices(); }
+                    [400, 900, 1700, 2800, 4200].forEach(function (delay) { setTimeout(syncPaymentChoices, delay); });
+                })();
+                ]]>
+            </script>
+        </xpath>
+
+        <xpath expr="//div[@id='payment_method']" position="attributes">
+            <attribute name="t-if">not mh_velox_takeover_checkout</attribute>
+        </xpath>
+    </template>
+</odoo>

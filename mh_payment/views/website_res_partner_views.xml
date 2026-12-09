@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="res_partner_view_form_website_payment_options" model="ir.ui.view">
+        <field name="name">res.partner.form.website.payment.options.legacy</field>
+        <field name="model">res.partner</field>
+        <field name="inherit_id" ref="base.view_partner_form"/>
+        <field name="active" eval="False"/>
+        <field name="arch" type="xml">
+            <xpath expr="//sheet" position="inside">
+                <group invisible="1"/>
+            </xpath>
+        </field>
+    </record>
+</odoo>
