@@ -11,6 +11,8 @@ Odoo.sh project. Each top-level folder is one installable module.
 | `amh_vendor_bill_import` | AMH Vendor Bill Import | `purchase_stock`, `account` |
 | `amh_wise_cad_domestic` | AMH Wise CAD Domestic EFT | `l10n_us_direct_deposit`, `l10n_ca_payment_cpa005` (Enterprise) |
 | `amh_iot_printer_reset` | IoT Printer Reset | `base`, `web` |
+| `mh_payment` | AMH Payment Module | `payment`, `payment_custom`, `website_sale`, `sale_stock`, `stock` |
+| `mh_pos_payfacto` | AMH POS PayFacto / 360 Payments Terminal | `point_of_sale`, `account`, `sale_stock` |
 
 Also here, **not an Odoo module**: `iot_windows_dymo_fix/`, a PowerShell patch
 for Windows IoT PCs whose DYMO labels print half size or sideways (see its
@@ -275,6 +277,92 @@ Each of these cost a live pay-run to find:
   is rewritten to name the vendor, and the id is shown on the bank account with
   a *Forget* button beside it - readonly, so it can be emptied but never typed
   into. The next payment then re-matches or re-creates the recipient.
+
+### AMH Payment Module (`mh_payment/`)
+
+Card-on-file checkout and charge-at-shipping against **Velox**, plus the
+offline website payment providers Martin Harness runs alongside it.
+
+Be told plainly what this is: it is a single install target, not a tidy
+gateway connector. Rather less than half of it is Velox; the rest is one
+shop's website payment workflow — Interac e-Transfer / Net 20 / Net 30 /
+Due on Receipt providers, a payment-term-to-provider rule, a *Confirm Sales
+Order at Checkout* flag, order deposits, and quote payment emails. It is
+published as-is because the useful part is seeing how the gateway is wired
+into real order flow. Carve out what you want.
+
+**Velox is NMI underneath.** The gateway endpoints are
+`velox.transactiongateway.com/api/transact.php` and that host's
+`token/Collect.js`, so the integration is an NMI Payment API + Collect.js
+integration wearing a Velox badge. If you know NMI, you already know most of
+this file.
+
+Shape of it:
+
+- `models/payment_provider_velox.py` — the gateway. Every API call goes
+  through `_velox_request`.
+- `models/payment_token.py` — Customer Vault tokens, card summaries, expiry.
+- `controllers/checkout.py` — website checkout, where the order is confirmed
+  and the card kept for later.
+- `wizards/velox_charge_wizard.py` — the *Charge Velox Card* button on sales
+  orders, deliveries and invoices.
+- `wizards/velox_refund_confirm_wizard.py`, `models/velox_overpayment_refund.py`
+  — refunds, and the separate case of money left over on a card payment.
+
+Five things in here were learned the hard way and are the reason to read it:
+
+1. **A neutralized copy still holds live gateway keys.** Restoring production
+   into staging copies the provider record and its credentials; the host
+   neutralizes email and crons, not third-party API keys. So a card archived
+   or charged on a copy hits the *same* Customer Vault production points at.
+   `_velox_gateway_blocked_reason` refuses every call on a neutralized
+   database, with a system parameter to opt back in for a real sandbox.
+2. **Duplicate-transaction defences.** A fixed verification auth on a saved
+   card is, by definition, a duplicate of the last one, and the processor
+   rejects it — so a customer ordering twice in the window is blocked at
+   checkout. Four independent defences, see the comments around
+   `velox_verification_*`.
+3. **A declined card must leave no invoice behind.** Pay & Process posts the
+   invoice before charging, so a decline has to roll the invoice back before
+   recording the failure — `wizards/velox_charge_decline_rollback.py`.
+4. **Double-click at checkout.** Two parallel requests: the first places the
+   order, the second fails on a duplicate and shows an error for an order
+   that in fact went through. Guarded both server side (`checkout.py`) and in
+   the template (`views/velox_checkout_submit_guard.xml`).
+5. **Overpayment is not a credit note.** When an order shrinks after the card
+   was charged, nothing was returned, so no sale or tax should reverse. It
+   refunds the card through Odoo's payment refund flow instead.
+
+### AMH POS PayFacto / 360 Payments Terminal (`mh_pos_payfacto/`)
+
+A semi-integrated **PayFacto / 360 Payments** terminal, wired both to the POS
+and to backend sales orders and invoices. Built against a PAX A80. Calls the
+360 Payments / eConduit API (`runTransaction` / `checkStatus`) against a
+configurable base URL; the older PayFacto cloud TPV paths survive as legacy
+fields.
+
+Worth reading: `wizards/payfacto_charge_idempotent.py`. A slow tap can have
+its worker killed mid-request; the client re-sends, the base wizard mints a
+fresh reference, and a SECOND sale fires while the terminal is still
+finishing the first. The approved charge then rolls back with the killed
+worker and the customer is charged for an invoice Odoo shows as unpaid. The
+fix is a per-terminal advisory lock plus a stable reference.
+
+### Placeholders in both modules
+
+These are shipped deliberately blank or dummy. Nothing here is a working
+account, and all of them need your own values before use:
+
+- `mh_pos_payfacto/wizards/payfacto_signed_counter_sale.py` — `_REFUND_PASSCODE`
+  ships as `000000` and is the **only** gate on putting a refund through the
+  terminal. Change it.
+- Terminal serial, TPV client, merchant and API credentials — all configured
+  on the POS payment method, none in source.
+- Velox private and public keys — configured on the payment provider.
+- `accounting@example.com` and `your-paypal-me-handle` are seeded by
+  `hooks.py` as obvious placeholders.
+- The e-Transfer provider ships with a blank logo. Supply your own, and note
+  the Interac mark is a registered trademark.
 
 ## License
 LGPL-3
