@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="sale_order_form_velox_card_on_file" model="ir.ui.view">
+        <field name="name">sale.order.form.velox.card.on.file</field>
+        <field name="model">sale.order</field>
+        <field name="inherit_id" ref="sale.view_order_form"/>
+        <field name="arch" type="xml">
+
+            <xpath expr="//header" position="inside">
+                <button name="action_mh_velox_open_charge_wizard"
+                        type="object"
+                        string="Charge Velox Card"
+                        class="btn-primary"
+                        invisible="not mh_velox_payment_token_id"/>
+            </xpath>
+
+            <xpath expr="//sheet" position="inside">
+                <field name="mh_velox_payment_token_id" invisible="1"/>
+                <field name="mh_velox_charge_state" invisible="1"/>
+                <field name="mh_velox_card_expiry_status" invisible="1"/>
+            </xpath>
+
+            <xpath expr="//notebook" position="inside">
+                <page string="Velox Card">
+                    <div class="alert alert-danger" role="alert"
+                         invisible="mh_velox_card_expiry_status != 'expired'">
+                        <strong>The card on this order has expired.</strong>
+                        Charging it will be declined. Ask the customer for a replacement card,
+                        add it with the button below, and select it here before shipping.
+                    </div>
+                    <div class="alert alert-warning" role="status"
+                         invisible="mh_velox_card_expiry_status != 'expiring'">
+                        <strong>The card on this order expires very soon.</strong>
+                        Fine to charge today, but worth getting an updated card if this order ships later.
+                    </div>
+
+                    <group>
+                        <button name="action_mh_velox_open_charge_wizard"
+                                type="object"
+                                string="Charge Velox Card"
+                                class="btn-primary"
+                                invisible="not mh_velox_payment_token_id"/>
+                    </group>
+
+                    <group>
+                        <group string="Selected Card">
+                            <field name="mh_velox_payment_token_id"
+                                   options="{'no_create': True, 'no_create_edit': True}"/>
+                            <button name="action_mh_velox_add_card_for_order"
+                                    type="object"
+                                    string="Add Card to Customer File"
+                                    class="btn-secondary"/>
+                            <field name="mh_velox_card_display" readonly="1"/>
+                            <field name="mh_velox_charge_at_shipping"/>
+                        </group>
+
+                        <group string="Verification / Charge Status">
+                            <field name="mh_velox_verification_state" readonly="1"/>
+                            <field name="mh_velox_verification_transaction_id" readonly="1"/>
+                            <field name="mh_velox_verification_void_transaction_id" readonly="1"/>
+                            <field name="mh_velox_charge_state" readonly="1"/>
+                            <field name="mh_velox_charge_transaction_id" readonly="1"/>
+                            <field name="mh_velox_charge_amount" readonly="1"/>
+                            <field name="mh_velox_charged_at" readonly="1"/>
+                        </group>
+                    </group>
+                </page>
+            </xpath>
+
+        </field>
+    </record>
+</odoo>

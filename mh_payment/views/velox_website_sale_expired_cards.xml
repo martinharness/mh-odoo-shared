@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- An expired card cannot be charged, so it is never offered at checkout.
+         Rather than touch the card-on-file template, this narrows the saved-card
+         set right after it is fetched: every use below it (the "Use saved card"
+         block, the dropdown, and the "no saved cards" fallbacks) then works off
+         the usable cards only. The controller re-checks on the way in. -->
+    <template id="website_sale_payment_velox_hide_expired_cards"
+              inherit_id="mh_payment.website_sale_payment_velox_card_on_file"
+              name="Velox Checkout: Hide Expired Saved Cards">
+
+        <xpath expr="//t[@t-set='mh_velox_tokens']" position="after">
+            <t t-set="mh_velox_expired_tokens"
+               t-value="mh_velox_tokens.filtered(lambda card: card.mh_card_expiry_status == 'expired')"/>
+            <t t-set="mh_velox_tokens" t-value="mh_velox_tokens - mh_velox_expired_tokens"/>
+        </xpath>
+
+        <!-- Anchored on the form's id rather than a class: matching on @class
+             raises Odoo's "error-prone use of @class" build warning, and this
+             also has to sit *after* the t-set above so the variable exists. -->
+        <xpath expr="//form[@id='mh_velox_checkout_form']" position="before">
+            <div t-if="mh_velox_expired_tokens" class="alert alert-warning" role="status">
+                <t t-if="mh_velox_tokens">
+                    One of your saved cards has expired, so it is not shown below.
+                </t>
+                <t t-else="">
+                    Your saved card has expired, so it can no longer be used.
+                </t>
+                Please enter a current card — it will be saved for future orders.
+            </div>
+        </xpath>
+
+    </template>
+</odoo>

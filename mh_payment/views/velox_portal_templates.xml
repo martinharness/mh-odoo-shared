@@ -1,0 +1,87 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <template id="portal_velox_cards" name="Saved Payment Methods">
+        <t t-call="portal.frontend_layout">
+            <div class="container my-4">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h1 class="h3">Payment Methods</h1>
+                    <a class="btn btn-primary" href="/my/velox/cards/add">Add Payment Method</a>
+                </div>
+                <div t-if="success == '1'" class="alert alert-success" role="status">Card saved, verified with a temporary authorization, and voided.</div>
+                <div t-if="success == 'deleted'" class="alert alert-success" role="status">Card removed.</div>
+                <div t-if="error" class="alert alert-danger" role="alert"><t t-out="error"/></div>
+                <div t-if="not provider" class="alert alert-warning" role="status">Velox is not currently enabled.</div>
+
+                <t t-set="mh_expired_cards" t-value="tokens.filtered(lambda t: t.mh_card_expiry_status == 'expired') if tokens else tokens"/>
+                <div t-if="mh_expired_cards" class="alert alert-warning" role="status">
+                    One or more of your saved cards has expired and can no longer be used at checkout.
+                    Please add a current card.
+                </div>
+
+                <div t-if="tokens" class="list-group">
+                    <div t-foreach="tokens" t-as="token" class="list-group-item">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <div>
+                                <strong t-out="token._mh_velox_card_summary()"/>
+                                <span t-if="token.mh_card_expiry_status == 'expired'" class="badge text-bg-danger ms-2">Expired</span>
+                                <span t-if="token.mh_card_expiry_status == 'expiring'" class="badge text-bg-warning ms-2">
+                                    Expires <t t-out="token.mh_card_expiry_display"/>
+                                </span>
+                                <div class="text-muted small">Verification: <span t-out="token.velox_verification_state"/></div>
+                            </div>
+                            <form t-att-action="'/my/velox/cards/%s/delete' % token.id" method="post" class="ms-3">
+                                <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                                <button type="submit" class="btn btn-outline-danger btn-sm">Remove</button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+                <div t-if="not tokens" class="card"><div class="card-body"><p class="mb-0">No Velox cards are saved yet.</p></div></div>
+                <div class="mt-3"><a href="/my">Back to My Account</a></div>
+            </div>
+        </t>
+    </template>
+
+    <template id="portal_velox_add_card" name="Add Payment Method">
+        <t t-call="portal.frontend_layout">
+            <div class="container my-4" style="max-width: 760px;">
+                <h1 class="h3 mb-3">Add Payment Method</h1>
+                <div t-if="error" class="alert alert-danger" role="alert"><t t-out="error"/></div>
+                <div id="mh_velox_error" class="alert alert-danger d-none" role="alert"></div>
+
+                <form id="mh_velox_collect_form" action="/my/velox/cards/add" method="post" t-att-data-tokenization-key="provider.velox_public_tokenization_key">
+                    <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                    <input type="hidden" name="return_url" t-att-value="return_url or ''"/>
+                    <input type="hidden" name="payment_token"/>
+                    <input type="hidden" name="card_brand"/>
+                    <input type="hidden" name="card_last4"/>
+                    <input type="hidden" name="expiry_month"/>
+                    <input type="hidden" name="expiry_year"/>
+
+                    <style>
+                        .mh-velox-hosted-field {height: 42px; padding: 9px 12px; background: #fff; border: 1px solid #ced4da; border-radius: .375rem;}
+                        .mh-velox-hosted-field iframe {width: 100% !important; height: 22px !important; border: 0 !important;}
+                    </style>
+
+                    <div class="mb-3">
+                        <label class="form-label">Card Number</label>
+                        <div id="ccnumber" class="form-control mh-velox-hosted-field"></div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Expiry</label>
+                            <div id="ccexp" class="form-control mh-velox-hosted-field"></div>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">CVV</label>
+                            <div id="cvv" class="form-control mh-velox-hosted-field"></div>
+                        </div>
+                    </div>
+
+                    <button id="mh_velox_save_card_button" type="button" class="btn btn-primary">Save and Verify Card</button>
+                    <a t-att-href="return_url or '/my/velox/cards'" class="btn btn-link">Cancel</a>
+                </form>
+            </div>
+        </t>
+    </template>
+</odoo>

@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="stock_picking_form_velox_card_on_file" model="ir.ui.view">
+        <field name="name">stock.picking.form.velox.card.on.file</field>
+        <field name="model">stock.picking</field>
+        <field name="inherit_id" ref="stock.view_picking_form"/>
+        <field name="arch" type="xml">
+
+            <xpath expr="//header" position="inside">
+                <button name="action_mh_velox_open_charge_wizard"
+                        type="object"
+                        string="Charge Velox Card"
+                        class="btn-primary"
+                        invisible="not sale_id or not mh_velox_payment_token_id"/>
+            </xpath>
+
+            <xpath expr="//sheet" position="inside">
+                <field name="sale_id" invisible="1"/>
+                <field name="mh_velox_payment_token_id" invisible="1"/>
+                <field name="mh_velox_charge_state" invisible="1"/>
+            </xpath>
+
+            <xpath expr="//notebook" position="inside">
+                <page string="Velox Card" invisible="not sale_id">
+                    <group>
+                        <button name="action_mh_velox_open_charge_wizard"
+                                type="object"
+                                string="Charge Velox Card"
+                                class="btn-primary"
+                                invisible="not mh_velox_payment_token_id"/>
+                    </group>
+
+                    <group>
+                        <group string="Card to Charge">
+                            <field name="mh_velox_charge_at_shipping"/>
+                            <field name="mh_velox_card_display"/>
+                            <field name="mh_velox_payment_token_id"
+                                   options="{'no_create': True, 'no_create_edit': True}"/>
+                            <button name="action_mh_velox_add_card_for_picking"
+                                    type="object"
+                                    string="Add Card to Customer File"
+                                    class="btn-secondary"
+                                    invisible="not sale_id"/>
+                        </group>
+
+                        <group string="Status">
+                            <field name="mh_velox_verification_state"/>
+                            <field name="mh_velox_charge_state"/>
+                            <field name="mh_velox_charge_transaction_id"/>
+                            <field name="mh_velox_currency_id" invisible="1"/>
+                            <field name="mh_velox_charge_amount"/>
+                            <field name="mh_velox_charged_at"/>
+                        </group>
+                    </group>
+                </page>
+            </xpath>
+
+        </field>
+    </record>
+</odoo>

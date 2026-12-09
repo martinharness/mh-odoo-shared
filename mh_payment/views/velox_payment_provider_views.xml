@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="payment_provider_form_velox" model="ir.ui.view">
+        <field name="name">payment.provider.form.velox</field>
+        <field name="model">payment.provider</field>
+        <field name="inherit_id" ref="payment.payment_provider_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//sheet" position="inside">
+                <group string="Velox Configuration" invisible="code != 'velox'">
+                    <group>
+                        <field name="velox_public_tokenization_key"/>
+                        <field name="velox_private_api_key" password="True"/>
+                        <field name="velox_api_url"/>
+                    </group>
+                    <group>
+                        <field name="velox_test_mode"/>
+                        <field name="velox_verification_amount"/>
+                        <field name="velox_auto_void_verification"/>
+                    </group>
+                    <div class="alert alert-warning" role="status" colspan="2">
+                        Store live credentials only in Odoo, never in code. The public tokenization key may be exposed in browser code; the private API key must remain server-side only.
+                    </div>
+                </group>
+                <group string="Card Verification &amp; Duplicate Handling" invisible="code != 'velox'">
+                    <group>
+                        <field name="velox_verification_reverify_days"/>
+                        <field name="velox_verification_amount_jitter"/>
+                        <field name="velox_verification_dup_retries"/>
+                    </group>
+                    <group>
+                        <field name="velox_verification_dup_soft_pass"/>
+                        <field name="velox_verification_disable_dup_check"/>
+                        <field name="velox_verification_dup_seconds"/>
+                    </group>
+                    <div class="alert alert-info" role="status" colspan="2">
+                        Velox rejects an authorization whose <strong>amount and card both match</strong> one it
+                        already saw inside its duplicate window ("Duplicate transaction REFID:…"), which is
+                        why a fixed verification amount used to block repeat customers at checkout. These
+                        settings stop that: a card verified within the re-verify window is not re-authorized
+                        at all, the amount is varied when it is, a duplicate answer is retried with a
+                        different amount, and a stubborn duplicate is accepted rather than failing the order.
+                        You can also widen the fix at the source — in the Velox/NMI portal, under Advanced
+                        Merchant Features, enable "Include Order ID when performing Duplicate Transaction
+                        check" (Odoo already sends a unique order id on every verification).
+                    </div>
+                </group>
+                <group string="Card Settlement Accounts" invisible="code != 'velox'">
+                    <group>
+                        <field name="mh_payment_method_line_id"/>
+                        <field name="mh_amex_payment_method_line_id"/>
+                    </group>
+                    <div class="alert alert-info" role="status" colspan="2">
+                        These lines decide which account a card charge lands in until the processor's
+                        payout is reconciled against it. They apply to charges taken on the website and
+                        from the Charge Velox Card button alike. A refund is routed to the outgoing line
+                        carrying the same account, so it reduces the same balance the payout clears.
+                    </div>
+                </group>
+            </xpath>
+        </field>
+    </record>
+</odoo>

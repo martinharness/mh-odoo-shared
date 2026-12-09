@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <template id="sale_order_portal_pay_modal_velox_public" inherit_id="sale.sale_order_portal_pay_modal" name="Velox Public Quote Pay Modal">
+        <xpath expr="//t[@t-set='prepayment_available']" position="attributes">
+            <attribute name="t-value">
+                sale_order.prepayment_percent
+                and sale_order.prepayment_percent != 1.0
+                and not mh_velox_public_pay_order
+            </attribute>
+        </xpath>
+        <xpath expr="//div[hasclass('modal-content')]" position="inside">
+            <!--
+                Extra public-quote providers (e.g. Interac e-Transfer) are deliberately
+                unpublished so they never appear on the website checkout. Hide the
+                internal "unpublished" eye-slash indicator from customers in this modal.
+            -->
+            <style t-if="mh_velox_public_pay_order">
+                .modal #o_payment_form .fa-eye-slash { display: none !important; }
+            </style>
+        </xpath>
+    </template>
+</odoo>

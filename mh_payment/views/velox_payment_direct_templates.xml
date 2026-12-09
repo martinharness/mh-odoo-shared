@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <template id="velox_direct_inline_form" name="Velox Direct Credit Card Form">
+        <div name="o_velox_direct_form"
+             class="o_velox_direct_form mt-3"
+             t-att-data-velox-tokenization-key="provider_sudo.velox_public_tokenization_key"
+             t-att-data-velox-provider-id="provider_id">
+            <style>
+                .o_velox_direct_form .mh-velox-hosted-field {
+                    height: 42px;
+                    padding: 9px 12px;
+                    background-color: #fff;
+                    border: 1px solid #ced4da;
+                    border-radius: .375rem;
+                    box-shadow: none;
+                    overflow: hidden;
+                }
+                .o_velox_direct_form .mh-velox-hosted-field iframe {
+                    display: block !important;
+                    width: 100% !important;
+                    height: 22px !important;
+                    min-height: 22px !important;
+                    border: 0 !important;
+                    background: transparent !important;
+                }
+            </style>
+
+            <div t-attf-id="o_velox_error_{{provider_id}}" class="alert alert-danger d-none" role="alert"></div>
+
+            <p class="text-muted mb-3">
+                Enter a credit card to pay this quotation in full now.
+            </p>
+
+            <div class="mb-3">
+                <label class="form-label">Card Number</label>
+                <div t-attf-id="o_velox_ccnumber_{{provider_id}}" class="form-control mh-velox-hosted-field"></div>
+            </div>
+
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    <label class="form-label">Expiry</label>
+                    <div t-attf-id="o_velox_ccexp_{{provider_id}}" class="form-control mh-velox-hosted-field"></div>
+                </div>
+                <div class="col-md-6 mb-3">
+                    <label class="form-label">CVV</label>
+                    <div t-attf-id="o_velox_cvv_{{provider_id}}" class="form-control mh-velox-hosted-field"></div>
+                </div>
+            </div>
+
+            <button t-attf-id="o_velox_tokenize_{{provider_id}}" type="button" class="d-none">Tokenize</button>
+        </div>
+    </template>
+
+    <!--
+        mh_payment.payment_provider_velox is created inside a noupdate="1" data block, so a plain
+        <record> tag targeting it is skipped on module UPGRADE and inline_form_view_id would never
+        reach existing databases. A <function> call runs on every install/upgrade and is not
+        affected by the noupdate flag.
+    -->
+    <function model="payment.provider" name="write">
+        <value eval="[ref('mh_payment.payment_provider_velox')]"/>
+        <value eval="{'inline_form_view_id': ref('mh_payment.velox_direct_inline_form')}"/>
+    </function>
+</odoo>

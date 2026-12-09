@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="portal_my_home_velox_cards" model="ir.ui.view">
+        <field name="name">Portal My Home Velox Cards Disabled</field>
+        <field name="type">qweb</field>
+        <field name="active" eval="False"/>
+        <field name="inherit_id" ref="portal.portal_my_home"/>
+        <field name="arch" type="xml">
+            <xpath expr="//div[hasclass('o_portal_docs')]" position="inside"/>
+        </field>
+    </record>
+</odoo>

@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="mh_velox_refund_confirm_wizard_form" model="ir.ui.view">
+        <field name="name">mh.velox.refund.confirm.wizard.form</field>
+        <field name="model">mh.velox.refund.confirm.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Confirm Velox Refund">
+                <div class="alert alert-warning" role="alert">
+                    <strong>Are you sure you want to refund the customer?</strong>
+                    <br/>
+                    Odoo will prepare and post the customer credit note first, send the refund to Velox, and then register the outbound Accounting payment.
+                    Type <strong>REFUND</strong> exactly before completing the transaction.
+                </div>
+
+                <group>
+                    <field name="charge_wizard_id" invisible="1"/>
+                    <field name="sale_order_id" readonly="1"/>
+                    <field name="invoice_id" readonly="1"/>
+                    <field name="posting_option" readonly="1"/>
+                    <field name="currency_id" invisible="1"/>
+                    <field name="refund_amount" readonly="1"/>
+                    <field name="refund_confirmation" required="1" placeholder="REFUND"/>
+                </group>
+
+                <footer>
+                    <button name="action_confirm_refund"
+                            type="object"
+                            string="OK — Complete Refund"
+                            class="btn-primary"/>
+                    <button string="Cancel" class="btn-secondary" special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+</odoo>

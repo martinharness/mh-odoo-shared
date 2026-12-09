@@ -1,0 +1,76 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- Refund wizard: show what is unapplied and cap the refund at it. -->
+    <record id="payment_refund_wizard_form_velox_overpayment" model="ir.ui.view">
+        <field name="name">payment.refund.wizard.form.velox.overpayment</field>
+        <field name="model">payment.refund.wizard</field>
+        <field name="inherit_id" ref="account_payment.payment_refund_wizard_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//group" position="before">
+                <field name="mh_is_velox" invisible="1"/>
+                <div class="alert alert-info" role="alert" invisible="not mh_is_velox">
+                    Refunds the card through Velox, posts the refund payment and matches it
+                    against the customer's credit. No credit note is made - use this for
+                    overpayments only. Returns still go through a credit note.
+                </div>
+            </xpath>
+            <xpath expr="//field[@name='amount_available_for_refund']" position="after">
+                <field name="mh_unapplied_amount" invisible="not mh_is_velox"/>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- Invoice: Refund Overpayment button + banner. -->
+    <record id="account_move_form_velox_overpayment" model="ir.ui.view">
+        <field name="name">account.move.form.velox.overpayment</field>
+        <field name="model">account.move</field>
+        <field name="inherit_id" ref="account.view_move_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//header" position="inside">
+                <field name="mh_overpaid_velox_payment_id" invisible="1"/>
+                <button name="action_mh_refund_overpayment"
+                        type="object"
+                        string="Refund Overpayment"
+                        class="btn-warning"
+                        groups="account.group_account_invoice"
+                        invisible="not mh_overpaid_velox_payment_id"/>
+            </xpath>
+            <xpath expr="//sheet" position="before">
+                <div class="alert alert-warning mb-0" role="alert"
+                     invisible="not mh_overpaid_velox_payment_id">
+                    The customer's card was charged
+                    <field name="mh_overpaid_velox_amount" class="fw-bold"/>
+                    more than this invoice. Use <strong>Refund Overpayment</strong> to send it back to the card.
+                </div>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- Sales order: same button + banner. -->
+    <record id="sale_order_form_velox_overpayment" model="ir.ui.view">
+        <field name="name">sale.order.form.velox.overpayment</field>
+        <field name="model">sale.order</field>
+        <field name="inherit_id" ref="sale.view_order_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//header" position="inside">
+                <field name="mh_overpaid_velox_payment_id" invisible="1"/>
+                <button name="action_mh_refund_overpayment"
+                        type="object"
+                        string="Refund Overpayment"
+                        class="btn-warning"
+                        groups="account.group_account_invoice"
+                        invisible="not mh_overpaid_velox_payment_id"/>
+            </xpath>
+            <xpath expr="//sheet" position="before">
+                <div class="alert alert-warning mb-0" role="alert"
+                     invisible="not mh_overpaid_velox_payment_id">
+                    The customer's card was charged
+                    <field name="mh_overpaid_velox_amount" class="fw-bold"/>
+                    more than they owe. Use <strong>Refund Overpayment</strong> to send it back to the card.
+                </div>
+            </xpath>
+        </field>
+    </record>
+
+</odoo>

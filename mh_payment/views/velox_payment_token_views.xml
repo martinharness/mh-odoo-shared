@@ -1,0 +1,150 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Tidier Velox saved-card form: a plain-English card summary up top, an
+         expiry banner, the technical references collected in their own section,
+         empties hidden. -->
+    <record id="payment_token_form_velox" model="ir.ui.view">
+        <field name="name">payment.token.form.velox</field>
+        <field name="model">payment.token</field>
+        <field name="inherit_id" ref="payment.payment_token_form"/>
+        <field name="arch" type="xml">
+
+            <!-- Expiry banners, above everything else on the card. -->
+            <xpath expr="//sheet/group" position="before">
+                <field name="provider_code" invisible="1"/>
+                <div class="alert alert-danger mb-3" role="alert"
+                     invisible="provider_code != 'velox' or mh_card_expiry_status != 'expired'">
+                    <strong>This card has expired.</strong>
+                    It is hidden from website checkout and a charge against it will be declined.
+                    Ask the customer for a replacement card, then remove this one.
+                </div>
+                <div class="alert alert-warning mb-3" role="status"
+                     invisible="provider_code != 'velox' or mh_card_expiry_status != 'expiring'">
+                    <strong>This card expires soon.</strong>
+                    It still works for now. Worth asking the customer for an updated card before it lapses.
+                </div>
+            </xpath>
+
+            <!-- Replace the bare last-4 with the full card description. -->
+            <xpath expr="//group[@name='general_information']" position="inside">
+                <field name="mh_card_summary" string="Payment Details"
+                       invisible="provider_code != 'velox'"/>
+            </xpath>
+
+            <xpath expr="//field[@name='payment_details']" position="attributes">
+                <attribute name="invisible">provider_code == 'velox'</attribute>
+            </xpath>
+
+            <!-- Same value as the Velox Customer Vault ID shown under Technical. -->
+            <xpath expr="//field[@name='provider_ref']" position="attributes">
+                <attribute name="invisible">provider_code == 'velox' and velox_customer_vault_id</attribute>
+            </xpath>
+
+            <xpath expr="//sheet" position="inside">
+                <group invisible="provider_code != 'velox'">
+                    <group string="Card">
+                        <field name="velox_card_brand" string="Brand" readonly="1"
+                               invisible="not velox_card_brand"/>
+                        <field name="velox_card_last4" string="Ending in" readonly="1"
+                               invisible="not velox_card_last4"/>
+                        <field name="mh_card_expiry_display" string="Expires" readonly="1"
+                               invisible="not mh_card_expiry_display"/>
+                        <field name="mh_card_expiry_status" string="Card Status" widget="badge"
+                               decoration-danger="mh_card_expiry_status == 'expired'"
+                               decoration-warning="mh_card_expiry_status == 'expiring'"
+                               decoration-success="mh_card_expiry_status == 'valid'"
+                               decoration-muted="mh_card_expiry_status == 'unknown'"/>
+                        <field name="mh_card_expiry_date" string="Valid Until" readonly="1"
+                               groups="base.group_no_one"/>
+                    </group>
+                    <group string="Status">
+                        <field name="velox_verification_state" string="Verification" readonly="1"/>
+                        <field name="velox_verified_at" string="Verified On" readonly="1"
+                               invisible="not velox_verified_at"/>
+                        <field name="velox_verification_note" string="Verification Note" readonly="1"
+                               invisible="not velox_verification_note"/>
+                        <field name="create_date" string="Card Added On" readonly="1"/>
+                        <field name="write_date" string="Last Updated" readonly="1"
+                               groups="base.group_no_one"/>
+                    </group>
+                </group>
+
+                <group string="Velox Card Actions"
+                       invisible="provider_code != 'velox' or not active">
+                    <button name="action_mh_velox_remove_card"
+                            type="object"
+                            string="Remove Velox Card"
+                            class="btn-danger"
+                            confirm="This will remove the card from future use in Odoo and attempt to delete the matching Velox Customer Vault record. Continue?"/>
+                </group>
+
+                <group string="Technical" col="2" invisible="provider_code != 'velox'">
+                    <field name="velox_customer_vault_id" readonly="1"/>
+                    <field name="velox_expiry_month" readonly="1"
+                           invisible="not velox_expiry_month" groups="base.group_no_one"/>
+                    <field name="velox_expiry_year" readonly="1"
+                           invisible="not velox_expiry_year" groups="base.group_no_one"/>
+                    <field name="velox_verification_transaction_id" readonly="1"
+                           invisible="not velox_verification_transaction_id"/>
+                    <field name="velox_verification_void_transaction_id" readonly="1"
+                           invisible="not velox_verification_void_transaction_id"/>
+                </group>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- Card status is visible in the list, so a scan down the saved-cards list
+         shows straight away which cards are dead or about to be. -->
+    <record id="payment_token_list_velox" model="ir.ui.view">
+        <field name="name">payment.token.list.velox</field>
+        <field name="model">payment.token</field>
+        <field name="inherit_id" ref="payment.payment_token_list"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='payment_details']" position="after">
+                <field name="mh_card_summary" string="Card" optional="show"/>
+                <field name="mh_card_expiry_display" string="Expires" optional="show"/>
+                <field name="mh_card_expiry_status" string="Card Status" widget="badge"
+                       decoration-danger="mh_card_expiry_status == 'expired'"
+                       decoration-warning="mh_card_expiry_status == 'expiring'"
+                       decoration-success="mh_card_expiry_status == 'valid'"
+                       decoration-muted="mh_card_expiry_status == 'unknown'"
+                       optional="show"/>
+            </xpath>
+            <xpath expr="//field[@name='provider_ref']" position="attributes">
+                <attribute name="optional">hide</attribute>
+            </xpath>
+            <xpath expr="//field[@name='provider_ref']" position="after">
+                <field name="velox_verification_state" string="Verification" optional="hide"/>
+                <field name="create_date" string="Added On" optional="hide"/>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="payment_token_search_velox" model="ir.ui.view">
+        <field name="name">payment.token.search.velox</field>
+        <field name="model">payment.token</field>
+        <field name="inherit_id" ref="payment.payment_token_search"/>
+        <field name="arch" type="xml">
+            <!-- Stop the saved-cards list from auto-grouping by customer.
+                 The standard "Saved Payment Methods" button passes
+                 search_default_partner_id, which collides with a group-by filter of
+                 the same name. Renaming that group-by filter makes the button filter
+                 (flat list) instead of group, while the Partner group-by option
+                 still exists. -->
+            <xpath expr="//filter[@name='partner_id']" position="attributes">
+                <attribute name="name">group_by_partner</attribute>
+            </xpath>
+
+            <xpath expr="//filter[@name='inactive']" position="before">
+                <filter string="Expired Cards" name="mh_expired_cards"
+                        domain="[('mh_card_expiry_date', '&lt;', context_today().strftime('%Y-%m-%d'))]"/>
+                <filter string="Expiring This Month or Next" name="mh_expiring_cards"
+                        domain="[('mh_card_expiry_date', '&gt;=', context_today().strftime('%Y-%m-%d')),
+                                 ('mh_card_expiry_date', '&lt;', (context_today() + relativedelta(months=2)).strftime('%Y-%m-01'))]"/>
+                <filter string="No Expiry on File" name="mh_no_expiry"
+                        domain="[('mh_card_expiry_date', '=', False)]"/>
+                <separator/>
+            </xpath>
+        </field>
+    </record>
+</odoo>
