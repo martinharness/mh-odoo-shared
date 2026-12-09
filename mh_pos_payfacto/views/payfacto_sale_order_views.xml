@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="sale_order_form_payfacto_terminal_charge" model="ir.ui.view">
+        <field name="name">sale.order.form.payfacto.terminal.charge</field>
+        <field name="model">sale.order</field>
+        <field name="inherit_id" ref="sale.view_order_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//header" position="inside">
+                <button name="action_mh_payfacto_open_charge_wizard"
+                        type="object"
+                        string="Charge Terminal"
+                        class="btn-primary"
+                        invisible="state == 'cancel'"/>
+            </xpath>
+
+            <xpath expr="//notebook" position="inside">
+                <page string="Terminal Payment">
+                    <group>
+                        <button name="action_mh_payfacto_open_charge_wizard"
+                                type="object"
+                                string="Charge Terminal"
+                                class="btn-primary"
+                                invisible="state == 'cancel'"/>
+                    </group>
+
+                    <group>
+                        <group string="Latest Terminal Charge">
+                            <field name="mh_payfacto_terminal_payment_method_id" readonly="1"/>
+                            <field name="mh_payfacto_charge_state" readonly="1"/>
+                            <field name="mh_payfacto_charge_transaction_id" readonly="1"/>
+                            <field name="mh_payfacto_charge_auth_code" readonly="1"/>
+                            <field name="mh_payfacto_charge_amount" readonly="1"/>
+                            <field name="mh_payfacto_charged_at" readonly="1"/>
+                        </group>
+                        <group string="Raw Response" groups="base.group_erp_manager">
+                            <field name="mh_payfacto_latest_response" readonly="1" nolabel="1"/>
+                        </group>
+                    </group>
+                </page>
+            </xpath>
+        </field>
+    </record>
+</odoo>

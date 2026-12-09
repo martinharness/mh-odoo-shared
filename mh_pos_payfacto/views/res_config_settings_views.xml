@@ -1,0 +1,24 @@
+<odoo>
+    <record id="res_config_settings_view_form_payfacto" model="ir.ui.view">
+        <field name="name">res.config.settings.view.form.payfacto</field>
+        <field name="model">res.config.settings</field>
+        <field name="inherit_id" ref="point_of_sale.res_config_settings_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//block[@id='pos_payment_terminals_section']" position="inside">
+                <setting id="payfacto_payment_terminal_setting"
+                         title="The transactions are processed by PayFacto / 360 Payments. Configure the 360 API credentials and terminal ID on the related payment method."
+                         string="PayFacto / 360 Payments"
+                         help="Accept payments with a PayFacto / 360 Payments semi-integrated terminal">
+                    <field name="module_mh_pos_payfacto"/>
+                    <button name="open_payment_method_form"
+                            icon="oi-arrow-right"
+                            type="object"
+                            string="Payment method"
+                            class="btn-link"
+                            context="{'selection': 'payfacto', 'config_ids': [pos_config_id], 'provider_name': 'PayFacto / 360 Payments'}"
+                            invisible="not module_mh_pos_payfacto"/>
+                </setting>
+            </xpath>
+        </field>
+    </record>
+</odoo>

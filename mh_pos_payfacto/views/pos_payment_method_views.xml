@@ -1,0 +1,41 @@
+<odoo>
+    <record id="pos_payment_method_view_form_payfacto" model="ir.ui.view">
+        <field name="name">pos.payment.method.form.payfacto</field>
+        <field name="model">pos.payment.method</field>
+        <field name="inherit_id" ref="point_of_sale.pos_payment_method_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//sheet" position="inside">
+                <group string="PayFacto / 360 Payments Terminal"
+                       name="payfacto_terminal_settings"
+                       invisible="use_payment_terminal != 'payfacto'">
+                    <group>
+                        <field name="payfacto_terminal_id" required="use_payment_terminal == 'payfacto'"/>
+                        <field name="payfacto_timeout"/>
+                    </group>
+                    <group groups="base.group_erp_manager">
+                        <field name="payfacto_api_base_url" required="use_payment_terminal == 'payfacto'"/>
+                        <field name="payfacto_api_key" password="True" required="use_payment_terminal == 'payfacto'"/>
+                        <field name="payfacto_api_password" password="True" required="use_payment_terminal == 'payfacto'"/>
+                        <field name="payfacto_merchant_id"/>
+                    </group>
+                </group>
+                <group string="Backend Charge Accounting"
+                       name="payfacto_backend_accounting"
+                       invisible="use_payment_terminal != 'payfacto'">
+                    <group>
+                        <field name="mh_backend_payment_method_line_id"/>
+                        <field name="mh_amex_backend_payment_method_line_id"/>
+                    </group>
+                    <div class="alert alert-info" role="status" colspan="2">
+                        Charges taken from the Point of Sale land in the Outstanding Account above.
+                        Charges taken from the backend Charge Terminal button go through the payment
+                        register instead, so point this at the method line carrying the same account
+                        to keep both routes together. Set the AMEX line to the American Express
+                        receivable line so AMEX charges settle into their own account, matching a
+                        card-not-present AMEX charge.
+                    </div>
+                </group>
+            </xpath>
+        </field>
+    </record>
+</odoo>

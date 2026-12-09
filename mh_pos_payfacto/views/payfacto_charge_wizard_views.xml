@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="mh_payfacto_charge_wizard_form" model="ir.ui.view">
+        <field name="name">mh.payfacto.charge.wizard.form</field>
+        <field name="model">mh.payfacto.charge.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Charge Terminal">
+                <div class="alert alert-info" role="status">
+                    Counter Sale: Pay &amp; Deliver sends a positive amount as a sale and force-validates the delivery. A negative sales order opens a separate confirmation before sending the terminal refund, receiving the goods into stock, and creating the customer credit note.
+                </div>
+
+                <group>
+                    <group>
+                        <field name="posting_option" invisible="1"/>
+                        <field name="sale_order_id"/>
+                        <field name="invoice_id"/>
+                        <field name="partner_id"/>
+                    </group>
+
+                    <group>
+                        <field name="payment_method_id" options="{'no_create': True}"/>
+                        <field name="terminal_id" readonly="1"/>
+                        <field name="currency_id" invisible="1"/>
+                        <field name="is_negative_sale_order" invisible="1"/>
+                        <field name="amount" invisible="is_negative_sale_order"/>
+                        <!-- Same visible label as `amount`, which it replaces on a
+                             negative sales order, so the form reads the same either way. -->
+                        <field name="signed_sale_order_total"
+                               string="Amount to Charge / Refund"
+                               readonly="1"
+                               invisible="not is_negative_sale_order"/>
+                        <field name="journal_id" options="{'no_create': True}"/>
+                        <field name="register_payment"/>
+                    </group>
+                </group>
+
+                <group>
+                    <field name="note"/>
+                </group>
+
+                <footer>
+                    <button name="action_pay_process"
+                            type="object"
+                            string="Counter Sale: Pay &amp; Deliver"
+                            class="btn-primary"
+                            invisible="invoice_id"/>
+                    <button name="action_down_payment"
+                            type="object"
+                            string="Down Payment"
+                            class="btn-secondary"
+                            invisible="invoice_id or is_negative_sale_order"/>
+                    <button name="action_pay_invoice"
+                            type="object"
+                            string="Pay Invoice"
+                            class="btn-primary"
+                            invisible="not invoice_id"/>
+                    <button string="Cancel" class="btn-secondary" special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+</odoo>
