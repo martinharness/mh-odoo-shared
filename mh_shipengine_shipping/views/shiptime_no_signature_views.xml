@@ -1,0 +1,28 @@
+<odoo>
+    <!-- Customer: ship without asking the courier for a signature. -->
+    <record id="view_partner_form_mh_shiptime_no_signature" model="ir.ui.view">
+        <field name="name">res.partner.form.mh.shiptime.no.signature</field>
+        <field name="model">res.partner</field>
+        <field name="inherit_id" ref="base.view_partner_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='category_id']" position="after">
+                <field name="mh_shiptime_no_signature"/>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- MH Shipping screen: per-shipment switch, filled from the customer. -->
+    <record id="view_mh_shipengine_wizard_form_no_signature" model="ir.ui.view">
+        <field name="name">mh.shipengine.wizard.form.no.signature</field>
+        <field name="model">mh.shipengine.wizard</field>
+        <field name="inherit_id" ref="mh_shipengine_shipping.view_mh_shipengine_wizard_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='swap_address']/.." position="after">
+                <div class="o_mh_opt" invisible="swap_address">
+                    <field name="mh_shiptime_no_signature"/>
+                    <label for="mh_shiptime_no_signature" string="No signature"/>
+                </div>
+            </xpath>
+        </field>
+    </record>
+</odoo>

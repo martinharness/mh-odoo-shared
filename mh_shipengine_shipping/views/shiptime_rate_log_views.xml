@@ -1,0 +1,105 @@
+<odoo>
+    <record id="view_mh_shiptime_rate_log_list" model="ir.ui.view">
+        <field name="name">mh.shiptime.rate.log.list</field>
+        <field name="model">mh.shiptime.rate.log</field>
+        <field name="arch" type="xml">
+            <list create="0" edit="0" decoration-danger="outcome == 'error'" decoration-warning="outcome == 'empty'" decoration-info="retried and outcome == 'ok'">
+                <field name="create_date" string="When"/>
+                <field name="source"/>
+                <field name="order_id"/>
+                <field name="partner_id" optional="show"/>
+                <field name="destination"/>
+                <field name="outcome"/>
+                <field name="quote_count"/>
+                <field name="retried"/>
+                <field name="duration"/>
+                <field name="error" optional="show"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_mh_shiptime_rate_log_form" model="ir.ui.view">
+        <field name="name">mh.shiptime.rate.log.form</field>
+        <field name="model">mh.shiptime.rate.log</field>
+        <field name="arch" type="xml">
+            <form create="0" edit="0">
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="create_date" string="When"/>
+                            <field name="source"/>
+                            <field name="order_id"/>
+                            <field name="partner_id"/>
+                            <field name="destination"/>
+                            <field name="country_code"/>
+                        </group>
+                        <group>
+                            <field name="outcome"/>
+                            <field name="quote_count"/>
+                            <field name="retried"/>
+                            <field name="duration"/>
+                        </group>
+                    </group>
+                    <group string="Rates Returned" invisible="not services">
+                        <field name="services" nolabel="1" colspan="2"/>
+                    </group>
+                    <group string="First Attempt" invisible="not first_problem">
+                        <field name="first_problem" nolabel="1" colspan="2"/>
+                    </group>
+                    <group string="Error" invisible="not error">
+                        <field name="error" nolabel="1" colspan="2"/>
+                    </group>
+                    <group string="Courier Messages" invisible="not messages">
+                        <field name="messages" nolabel="1" colspan="2"/>
+                    </group>
+                    <group string="Request Sent" invisible="not request_json">
+                        <field name="request_json" nolabel="1" colspan="2"/>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_mh_shiptime_rate_log_search" model="ir.ui.view">
+        <field name="name">mh.shiptime.rate.log.search</field>
+        <field name="model">mh.shiptime.rate.log</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="order_id"/>
+                <field name="partner_id"/>
+                <field name="destination"/>
+                <field name="error"/>
+                <filter name="problems" string="No Rates or Error" domain="[('outcome', '!=', 'ok')]"/>
+                <filter name="retried" string="Needed a Retry" domain="[('retried', '=', True)]"/>
+                <separator/>
+                <filter name="website" string="Website Checkout" domain="[('source', '=', 'website')]"/>
+                <filter name="abroad" string="Outside Canada" domain="[('country_code', '!=', 'CA')]"/>
+                <separator/>
+                <filter name="today" string="Last 24 Hours" domain="[('create_date', '>=', (context_today() - relativedelta(days=1)).strftime('%Y-%m-%d'))]"/>
+                <group>
+                    <filter name="group_outcome" string="Outcome" context="{'group_by': 'outcome'}"/>
+                    <filter name="group_day" string="Day" context="{'group_by': 'create_date:day'}"/>
+                    <filter name="group_hour" string="Hour" context="{'group_by': 'create_date:hour'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_mh_shiptime_rate_log" model="ir.actions.act_window">
+        <field name="name">Rate Log</field>
+        <field name="res_model">mh.shiptime.rate.log</field>
+        <field name="view_mode">list,form</field>
+        <field name="search_view_id" ref="view_mh_shiptime_rate_log_search"/>
+        <field name="context">{'search_default_website': 1}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">No rate lookups logged yet</p>
+            <p>Every rate lookup - website checkout and the rate shop - is logged here: where it was going, what came back and how long it took. Kept 90 days.</p>
+        </field>
+    </record>
+
+    <menuitem id="menu_mh_shiptime_rate_log"
+              name="Rate Log"
+              parent="stock.menu_stock_config_settings"
+              action="action_mh_shiptime_rate_log"
+              sequence="90"/>
+</odoo>

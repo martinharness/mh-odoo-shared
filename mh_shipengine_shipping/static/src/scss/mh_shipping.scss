@@ -1,0 +1,128 @@
+// MH Shipping screen: use the whole width, compact cards, no scrolling to the rates.
+.o_form_view:has(.o_mh_ship),
+.o_mh_ship {
+    .o_form_sheet_bg {
+        padding: 0 !important;
+        max-width: none !important;
+        width: 100% !important;
+    }
+    .o_form_sheet {
+        max-width: none !important;
+        width: 100% !important;
+        margin: 0 !important;
+        padding: 12px 20px !important;
+        border: 0 !important;
+        box-shadow: none !important;
+    }
+}
+
+.o_mh_ship {
+    .o_mh_ship_head {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 6px 16px;
+        margin-bottom: 10px;
+
+        .o_mh_ship_title {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: baseline;
+            gap: 4px 14px;
+        }
+        .o_mh_ship_order {
+            font-size: 1.5rem;
+            font-weight: 700;
+        }
+        .o_mh_ship_customer {
+            font-size: 1.1rem;
+            font-weight: 600;
+        }
+        .o_mh_ship_pills {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 4px;
+        }
+    }
+
+    .o_mh_card {
+        border: 1px solid var(--border-color, rgba(128, 128, 128, 0.3));
+        border-radius: 6px;
+        padding: 8px 12px;
+        margin-bottom: 10px;
+        background-color: var(--o-view-background-color, transparent);
+    }
+    .o_mh_card_title {
+        font-weight: 700;
+        text-transform: uppercase;
+        font-size: 0.8rem;
+        letter-spacing: 0.03em;
+        opacity: 0.85;
+        margin-bottom: 6px;
+        .o_field_widget {
+            text-transform: none;
+            display: inline;
+        }
+    }
+    .o_mh_card_label {
+        border-left: 4px solid var(--success, #28a745);
+    }
+    .o_mh_kv {
+        display: flex;
+        gap: 10px;
+        align-items: baseline;
+        padding: 1px 0;
+        .o_mh_k {
+            min-width: 120px;
+            opacity: 0.7;
+        }
+        .o_field_widget {
+            display: inline-block;
+            width: auto;
+        }
+    }
+    .o_mh_hint {
+        text-transform: none;
+        font-weight: normal;
+    }
+    .o_mh_options {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 6px 18px;
+        margin-top: 8px;
+
+        .o_mh_opt {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            label {
+                margin: 0;
+                font-weight: normal;
+            }
+            .o_field_widget {
+                width: auto;
+            }
+        }
+        .o_mh_opt_money .o_field_widget input {
+            max-width: 90px;
+        }
+    }
+    .o_mh_compact_list {
+        .o_list_renderer {
+            margin-bottom: 0;
+        }
+        .o_data_row td,
+        thead th {
+            padding-top: 3px !important;
+            padding-bottom: 3px !important;
+        }
+        .o_field_x2many_list_row_add a {
+            padding: 2px 0;
+        }
+    }
+    .o_mh_card_rates .o_data_row td {
+        vertical-align: middle;
+    }
+}

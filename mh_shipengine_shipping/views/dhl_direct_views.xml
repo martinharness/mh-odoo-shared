@@ -1,0 +1,88 @@
+<odoo>
+    <record id="view_company_form_mh_dhl_direct" model="ir.ui.view">
+        <field name="name">res.company.form.mh.dhl.direct</field>
+        <field name="model">res.company</field>
+        <field name="inherit_id" ref="mh_shipengine_shipping.view_company_form_mh_direct_couriers"/>
+        <field name="arch" type="xml">
+            <xpath expr="//button[@name='action_mh_loomis_test_connection']/../.." position="after">
+                <group>
+                    <group string="DHL Express">
+                        <field name="mh_dhl_environment" widget="radio" options="{'horizontal': true}"/>
+                        <field name="mh_dhl_api_key"/>
+                        <field name="mh_dhl_api_secret" password="True"/>
+                        <field name="mh_dhl_account"/>
+                        <field name="mh_dhl_paperless"/>
+                        <field name="mh_dhl_label_template"/>
+                        <button name="action_mh_dhl_test_connection" type="object" string="Test Connection (5 lb to PA and UK)" class="btn-secondary"/>
+                    </group>
+                    <group>
+                        <div class="text-muted" colspan="2">
+                            DHL Express: US and international rates and labels from the MyDHL API (API key and secret from developer.dhl.com, linked to the DHL Express account).
+                            Not rated inside Canada. Test Connection rates a 5 lb box to the USA and the UK and adds the DHL products it finds to the rate shop.
+                            The commercial invoice goes to DHL electronically with Paperless Trade; DHL has no void, so a voided DHL label is simply not used.
+                        </div>
+                    </group>
+                </group>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="view_mh_dhl_shipment_list" model="ir.ui.view">
+        <field name="name">mh.dhl.shipment.list</field>
+        <field name="model">mh.dhl.shipment</field>
+        <field name="arch" type="xml">
+            <list create="0" edit="0" decoration-muted="state == 'voided'">
+                <field name="create_date" string="Created"/>
+                <field name="picking_ref"/>
+                <field name="order_ref"/>
+                <field name="service_code"/>
+                <field name="destination_country"/>
+                <field name="shipment_id"/>
+                <field name="piece_numbers" optional="hide"/>
+                <field name="total_charge" optional="show"/>
+                <field name="charge_currency" optional="hide"/>
+                <field name="customs_value" optional="hide"/>
+                <field name="customs_currency" optional="hide"/>
+                <field name="paperless" optional="hide"/>
+                <field name="state"/>
+                <field name="environment" optional="show"/>
+                <field name="invoice_pdf" column_invisible="1"/>
+                <button name="action_open_invoice" type="object" string="Invoice" icon="fa-file-pdf-o" invisible="not invoice_pdf"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_mh_dhl_shipment_search" model="ir.ui.view">
+        <field name="name">mh.dhl.shipment.search</field>
+        <field name="model">mh.dhl.shipment</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="picking_ref"/>
+                <field name="order_ref"/>
+                <field name="shipment_id"/>
+                <filter name="production" string="Production" domain="[('environment', '=', 'production')]"/>
+                <group>
+                    <filter name="group_state" string="Status" context="{'group_by': 'state'}"/>
+                    <filter name="group_country" string="Destination" context="{'group_by': 'destination_country'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_mh_dhl_shipment" model="ir.actions.act_window">
+        <field name="name">DHL Express Shipments</field>
+        <field name="res_model">mh.dhl.shipment</field>
+        <field name="view_mode">list</field>
+        <field name="search_view_id" ref="view_mh_dhl_shipment_search"/>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">No DHL Express shipments yet</p>
+            <p>Labels bought from DHL Express are listed here, with the commercial invoice DHL renders for each one.</p>
+        </field>
+    </record>
+
+    <menuitem id="menu_mh_dhl_shipment"
+              name="DHL Express Shipments"
+              parent="stock.menu_stock_config_settings"
+              action="action_mh_dhl_shipment"
+              sequence="96"/>
+</odoo>

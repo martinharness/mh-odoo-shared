@@ -1,0 +1,55 @@
+<odoo>
+    <record id="view_company_form_mh_direct_couriers" model="ir.ui.view">
+        <field name="name">res.company.form.mh.direct.couriers</field>
+        <field name="model">res.company</field>
+        <field name="inherit_id" ref="mh_shipengine_shipping.view_company_form_mh_shipengine"/>
+        <field name="arch" type="xml">
+            <xpath expr="//page[@name='mh_shiptime']" position="after">
+                <page string="Courier Connections" name="mh_direct_couriers" groups="base.group_system">
+                    <div class="text-muted mb-3">
+                        Every courier runs on its own connection. Enter its credentials, pick Test or Production, then use Test Connection.
+                        Purolator: Canadian rates, labels, voids and collect labels for customers with a Purolator account (their Courier Accounts tab).
+                        Canada Post: Canadian, US and international rates, labels (with customs) and voids; the day's shipments go on a manifest every weekday after the cut-off below (or with Transmit Manifest Now).
+                        Loomis: Canadian rates, labels, voids and collect labels; the day is closed (End of Day) every weekday after its cut-off.
+                        UPS: Canadian, US and international rates (your negotiated prices), labels (paperless commercial invoice when leaving Canada), voids and collect labels; no manifest needed.
+                    </div>
+                    <group>
+                        <group string="Purolator">
+                            <field name="mh_puro_environment" widget="radio" options="{'horizontal': true}"/>
+                            <field name="mh_puro_key"/>
+                            <field name="mh_puro_password" password="True"/>
+                            <field name="mh_puro_user_token" password="True"/>
+                            <field name="mh_puro_account"/>
+                            <button name="action_mh_puro_test_connection" type="object" string="Test Connection" class="btn-secondary"/>
+                            <button name="action_mh_puro_test_rate" type="object" string="Test Rates (5 lb to Montreal QC)" class="btn-secondary"/>
+                        </group>
+                        <group string="Canada Post">
+                            <field name="mh_cp_environment" widget="radio" options="{'horizontal': true}"/>
+                            <field name="mh_cp_username"/>
+                            <field name="mh_cp_password" password="True"/>
+                            <field name="mh_cp_customer_number"/>
+                            <field name="mh_cp_contract_id"/>
+                            <button name="action_mh_cp_test_connection" type="object" string="Test Connection" class="btn-secondary"/>
+                        </group>
+                    </group>
+                    <group>
+                        <group string="UPS">
+                            <field name="mh_ups_environment" widget="radio" options="{'horizontal': true}"/>
+                            <field name="mh_ups_client_id"/>
+                            <field name="mh_ups_client_secret" password="True"/>
+                            <field name="mh_ups_account"/>
+                            <button name="action_mh_ups_test_connection" type="object" string="Test Connection" class="btn-secondary"/>
+                        </group>
+                        <group string="Loomis Express">
+                            <field name="mh_loomis_environment" widget="radio" options="{'horizontal': true}"/>
+                            <field name="mh_loomis_user"/>
+                            <field name="mh_loomis_password" password="True"/>
+                            <field name="mh_loomis_account"/>
+                            <button name="action_mh_loomis_test_connection" type="object" string="Test Connection" class="btn-secondary"/>
+                        </group>
+                    </group>
+                </page>
+            </xpath>
+        </field>
+    </record>
+</odoo>

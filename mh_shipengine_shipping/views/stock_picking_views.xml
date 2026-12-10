@@ -1,0 +1,71 @@
+<odoo>
+    <record id="view_picking_form_mh_shipengine" model="ir.ui.view">
+        <field name="name">stock.picking.form.mh.shipengine</field>
+        <field name="model">stock.picking</field>
+        <field name="inherit_id" ref="stock.view_picking_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//header" position="inside">
+                <button name="action_mh_shipengine_open"
+                        type="object"
+                        string="MH Shipping"
+                        class="btn-secondary"
+                        invisible="not sale_id"/>
+            </xpath>
+
+            <xpath expr="//div[@name='button_box']" position="inside">
+                <button name="action_mh_shipengine_open"
+                        type="object"
+                        class="oe_stat_button"
+                        icon="fa-truck"
+                        invisible="not mh_shipengine_label_id or not sale_id">
+                    <div class="o_stat_info">
+                        <span class="o_stat_text">Label</span>
+                        <span class="o_stat_value"><field name="mh_shipengine_service_name" readonly="1"/></span>
+                    </div>
+                </button>
+            </xpath>
+
+            <!-- Labels, tracking and charges now live on the MH Shipping screen.
+                 The page stays (hidden) so views that point into it keep working. -->
+            <xpath expr="//notebook" position="inside">
+                <page string="MH Shipping" name="mh_shipengine" invisible="1">
+                    <field name="mh_shipengine_label_id" invisible="1"/>
+                    <field name="mh_shipengine_label_url" invisible="1"/>
+                    <field name="mh_shipengine_label_attachment_id" invisible="1"/>
+                    <field name="mh_shipengine_label_pdf_attachment_id" invisible="1"/>
+                    <field name="mh_shipengine_currency_id" invisible="1"/>
+
+                    <div class="mb-3">
+                        <button name="action_mh_shipengine_download_label"
+                                type="object"
+                                string="Download Label"
+                                class="btn-primary"
+                                invisible="not mh_shipengine_label_attachment_id and not mh_shipengine_label_url"/>
+                        <button name="action_mh_shipengine_label_pdf"
+                                type="object"
+                                string="Label PDF"
+                                class="btn-secondary"
+                                invisible="not mh_shipengine_label_id"/>
+                    </div>
+
+                    <field name="mh_shipengine_tracking_ids" readonly="1">
+                        <list create="false" delete="false" edit="false">
+                            <field name="currency_id" column_invisible="1"/>
+                            <field name="charge_applied" column_invisible="1"/>
+                            <field name="date_created" string="Date Created" optional="show"/>
+                            <field name="tracking_number" string="Tracking Number"/>
+                            <field name="service_name" string="Service Type" optional="show"/>
+                            <field name="total_cost" string="Total Cost" widget="monetary" options="{'currency_field': 'currency_id'}" optional="show"/>
+                            <button name="action_track" type="object" string="Track" icon="fa-truck" class="btn-link"/>
+                            <button name="action_download_label" type="object" string="Label" icon="fa-download" class="btn-link"/>
+                            <button name="action_apply_charge" type="object" string="Apply" icon="fa-check" class="btn-link"
+                                    invisible="charge_applied"/>
+                            <button name="action_void_label" type="object" string="Void" icon="fa-ban" class="btn-link text-danger"
+                                    confirm="Void this label? You will need to create a new label before shipping."/>
+                        </list>
+                    </field>
+                </page>
+            </xpath>
+        </field>
+    </record>
+</odoo>

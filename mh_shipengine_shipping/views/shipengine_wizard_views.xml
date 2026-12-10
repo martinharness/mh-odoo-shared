@@ -1,0 +1,169 @@
+<odoo>
+    <!--
+        MH Shipping screen. Full width: the order's deliveries across the top,
+        then two columns: left = the customer's choice, the selected delivery's
+        label and the packages; right = rates. Inherited views anchor on these field / button names
+        (sale_order_id, currency_id, package_line_ids columns, swap_address,
+        rate_line_ids, action_apply_and_print_label), so keep them.
+    -->
+    <record id="view_mh_shipengine_wizard_form" model="ir.ui.view">
+        <field name="name">mh.shipengine.wizard.form</field>
+        <field name="model">mh.shipengine.wizard</field>
+        <field name="arch" type="xml">
+            <form string="MH Shipping" class="o_mh_shipengine_wizard o_mh_ship">
+                <sheet>
+                    <field name="currency_id" invisible="1"/>
+                    <field name="has_active_label" invisible="1"/>
+                    <field name="can_print_label" invisible="1"/>
+                    <field name="label_url" invisible="1"/>
+                    <field name="picking_id" invisible="1"/>
+
+                    <div class="o_mh_ship_head">
+                        <div class="o_mh_ship_title">
+                            <span class="o_mh_ship_order"><field name="mh_order_name" readonly="1" nolabel="1"/></span>
+                            <span class="o_mh_ship_customer"><field name="mh_partner_id" readonly="1" nolabel="1" options="{'no_open': True}"/></span>
+                            <span class="text-muted"><field name="mh_ship_to" readonly="1" nolabel="1"/></span>
+                        </div>
+                        <field name="sale_order_id" invisible="1"/>
+                    </div>
+
+                    <div class="alert alert-warning py-2 mb-2" role="alert" invisible="not mh_choice_warning">
+                        <i class="fa fa-exclamation-triangle me-1" title="Warning"/>
+                        <field name="mh_choice_warning" readonly="1" nolabel="1"/>
+                    </div>
+                    <div class="alert alert-danger py-2 mb-2" role="alert" invisible="not error_message">
+                        <field name="error_message" readonly="1" nolabel="1"/>
+                    </div>
+
+                    <!-- TOP: every delivery of the order -->
+                    <div class="o_mh_card" invisible="not delivery_line_ids">
+                        <div class="o_mh_card_title">Deliveries</div>
+                        <field name="delivery_line_ids" nolabel="1" readonly="1" class="o_mh_compact_list">
+                            <list create="0" delete="0" edit="0" decoration-bf="is_current" decoration-info="is_current">
+                                <field name="is_current" column_invisible="1"/>
+                                <field name="has_label" column_invisible="1"/>
+                                <field name="can_apply_charge" column_invisible="1"/>
+                                <field name="currency_id" column_invisible="1"/>
+                                <field name="name"/>
+                                <field name="state_label"/>
+                                <field name="label_service"/>
+                                <field name="tracking" optional="show"/>
+                                <field name="charge" widget="monetary" options="{'currency_field': 'currency_id'}" invisible="not has_label"/>
+                                <field name="charge_status"/>
+                                <button name="action_select" type="object" string="Select" class="btn-sm btn-primary" invisible="is_current"/>
+                                <button name="action_download_label" type="object" icon="fa-download" title="Download label" class="btn-sm btn-link" invisible="not has_label"/>
+                                <button name="action_track" type="object" icon="fa-map-marker" title="Track" class="btn-sm btn-link" invisible="not tracking"/>
+                                <button name="action_apply_charge" type="object" icon="fa-plus" title="Add this shipping charge to the order" class="btn-sm btn-link" invisible="not can_apply_charge"
+                                        confirm="Add this label's shipping charge to the order?"/>
+                                <button name="action_open_delivery" type="object" icon="fa-external-link" title="Open delivery" class="btn-sm btn-link"/>
+                            </list>
+                        </field>
+                    </div>
+
+                    <div class="row g-3">
+                        <!-- LEFT: customer choice, label, packages -->
+                        <div class="col-12 col-xl-5">
+                            <div class="o_mh_card">
+                                <div class="o_mh_card_title">Customer Shipping</div>
+                                <div class="o_mh_kv">
+                                    <span class="o_mh_k">Chose at checkout</span>
+                                    <span><field name="mh_customer_choice" readonly="1" nolabel="1"/></span>
+                                </div>
+                                <div class="o_mh_kv" invisible="not customer_shipping_line_name">
+                                    <span class="o_mh_k">Shipping line</span>
+                                    <span>
+                                        <field name="customer_shipping_line_name" readonly="1" nolabel="1"/>
+                                        <span class="text-muted"> · </span>
+                                        <field name="customer_shipping_line_amount" readonly="1" nolabel="1" widget="monetary" options="{'currency_field': 'currency_id'}"/>
+                                        <span class="text-muted"> (<field name="customer_shipping_line_source" readonly="1" nolabel="1"/>)</span>
+                                    </span>
+                                </div>
+                                <div class="o_mh_kv text-muted" invisible="customer_shipping_line_name">
+                                    <field name="customer_shipping_line_note" readonly="1" nolabel="1"/>
+                                </div>
+                            </div>
+
+                            <div class="o_mh_card o_mh_card_label" invisible="not has_active_label">
+                                <div class="o_mh_card_title">Label - <field name="delivery_name" readonly="1" nolabel="1"/></div>
+                                <div class="o_mh_kv"><span class="o_mh_k">Service</span><field name="label_carrier_service" readonly="1" nolabel="1"/></div>
+                                <div class="o_mh_kv"><span class="o_mh_k">Tracking</span><field name="tracking_number" readonly="1" nolabel="1"/></div>
+                                <div class="o_mh_kv" invisible="not label_id"><span class="o_mh_k">Shipment</span><field name="label_id" readonly="1" nolabel="1"/></div>
+                                <div class="o_mh_kv">
+                                    <span class="o_mh_k">Cost</span>
+                                    <span>
+                                        <field name="label_shipengine_amount" readonly="1" nolabel="1" widget="monetary" options="{'currency_field': 'currency_id'}"/>
+                                        <span class="text-muted"> + handling </span>
+                                        <field name="label_handling_charge" readonly="1" nolabel="1" widget="monetary" options="{'currency_field': 'currency_id'}"/>
+                                        <span class="text-muted"> = </span>
+                                        <strong><field name="label_customer_charge" readonly="1" nolabel="1" widget="monetary" options="{'currency_field': 'currency_id'}"/></strong>
+                                    </span>
+                                </div>
+                                <div class="d-flex flex-wrap gap-2 mt-2">
+                                    <button name="action_open_existing_label" type="object" string="Download Label" class="btn-primary"/>
+                                    <button name="action_open_label_pdf" type="object" string="Label PDF" class="btn-secondary"/>
+                                    <button name="action_void_existing_label" type="object" string="Void Label" class="btn-outline-danger ms-auto"
+                                            confirm="Void this label? You will need to create a new label before shipping."/>
+                                </div>
+                            </div>
+
+                            <div class="o_mh_card" invisible="has_active_label">
+                                <div class="o_mh_card_title">
+                                    Packages
+                                    <span class="o_mh_hint text-muted" invisible="not mh_sfh_weight_note"> - <field name="mh_sfh_weight_note" readonly="1" nolabel="1"/></span>
+                                </div>
+                                <field name="package_line_ids" readonly="has_active_label" nolabel="1" class="o_mh_compact_list">
+                                    <list editable="bottom">
+                                        <field name="has_active_label" column_invisible="1"/>
+                                        <field name="sequence" widget="handle" readonly="has_active_label"/>
+                                        <field name="name" readonly="has_active_label"/>
+                                        <field name="length" readonly="has_active_label"/>
+                                        <field name="width" readonly="has_active_label"/>
+                                        <field name="height" readonly="has_active_label"/>
+                                        <field name="weight" readonly="has_active_label"/>
+                                    </list>
+                                </field>
+                                <div class="o_mh_options">
+                                    <div class="o_mh_opt"><field name="swap_address"/><label for="swap_address" string="Inbound (swap from / to)"/></div>
+                                    <div class="o_mh_opt o_mh_opt_money"><label for="handling_charge" string="Handling"/><field name="handling_charge" widget="monetary" options="{'currency_field': 'currency_id'}"/></div>
+                                    <button name="action_mh_reset_weight" type="object" string="Reset Weight" class="btn-secondary ms-auto" title="Put the estimated weight back on package 1"/>
+                                    <button name="action_get_rates" type="object" string="Get Rates" class="btn-primary o_mh_shipengine_get_rates"/>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- RIGHT: rates -->
+                        <div class="col-12 col-xl-7">
+                            <div class="o_mh_card o_mh_card_rates">
+                                <div class="o_mh_card_title">
+                                    Rates
+                                    <span class="text-muted fw-normal" invisible="can_print_label or has_active_label"> - apply a rate to the order; labels need a confirmed order with a delivery</span>
+                                </div>
+                                <field name="rate_line_ids" readonly="has_active_label" nolabel="1" class="o_mh_compact_list">
+                                    <list editable="bottom" create="0" delete="0">
+                                        <field name="has_active_label" column_invisible="1"/>
+                                        <field name="can_print_label" column_invisible="1"/>
+                                        <field name="carrier_friendly_name" string="Carrier" readonly="1"/>
+                                        <field name="service_name" readonly="1"/>
+                                        <field name="shipengine_amount" string="Rate" readonly="1" widget="monetary" options="{'currency_field': 'currency_id'}"/>
+                                        <field name="handling_charge" widget="monetary" options="{'currency_field': 'currency_id'}" readonly="has_active_label" optional="show"/>
+                                        <field name="amount" string="Charge" widget="monetary" options="{'currency_field': 'currency_id'}" readonly="has_active_label"/>
+                                        <field name="delivery_days" string="Days" readonly="1" optional="show"/>
+                                        <field name="estimated_delivery_date" readonly="1" optional="hide"/>
+                                        <field name="message" readonly="1" optional="hide"/>
+                                        <button name="action_apply_to_order" type="object" string="Apply" class="btn-sm btn-secondary" invisible="has_active_label"/>
+                                        <button name="action_print_label" type="object" string="Print" class="btn-sm btn-secondary" invisible="not can_print_label"/>
+                                        <button name="action_apply_and_print_label" type="object" string="Apply &amp; Print" class="btn-sm btn-primary" invisible="not can_print_label"/>
+                                    </list>
+                                </field>
+                            </div>
+                        </div>
+                    </div>
+                </sheet>
+                <footer>
+                    <button name="action_back_to_order" type="object" string="Back" class="btn-secondary"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+</odoo>

@@ -1,0 +1,160 @@
+<odoo>
+    <record id="view_company_form_mh_loomis_direct" model="ir.ui.view">
+        <field name="name">res.company.form.mh.loomis.direct</field>
+        <field name="model">res.company</field>
+        <field name="inherit_id" ref="mh_shipengine_shipping.view_company_form_mh_direct_couriers"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='mh_loomis_account']" position="after">
+                <field name="mh_loomis_business_url" invisible="mh_loomis_environment != 'production'" placeholder="Live URL from Loomis's certification letter"/>
+                <field name="mh_loomis_rating_url" invisible="mh_loomis_environment != 'production'" placeholder="Live URL from Loomis's certification letter"/>
+            </xpath>
+            <xpath expr="//button[@name='action_mh_loomis_test_connection']" position="after">
+                <button name="action_mh_loomis_test_rate" type="object" string="Test Rates (5 lb to Montreal QC)" class="btn-secondary"/>
+                <field name="mh_loomis_auto_close"/>
+                <field name="mh_loomis_close_time" widget="float_time" invisible="not mh_loomis_auto_close"/>
+                <button name="action_mh_loomis_close_now" type="object" string="Close Day Now" class="btn-secondary"
+                        confirm="Send End of Day to Loomis for every direct Loomis shipment still open? Closed shipments can no longer be voided online."/>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="view_mh_loomis_shipment_list" model="ir.ui.view">
+        <field name="name">mh.loomis.shipment.list</field>
+        <field name="model">mh.loomis.shipment</field>
+        <field name="arch" type="xml">
+            <list create="0" edit="0" decoration-muted="state == 'voided'" decoration-info="state == 'created'">
+                <field name="create_date" string="Created"/>
+                <field name="picking_ref"/>
+                <field name="order_ref"/>
+                <field name="service_code"/>
+                <field name="tracking_pins"/>
+                <field name="shipment_id" optional="hide"/>
+                <field name="shipping_date"/>
+                <field name="collect_account" optional="show"/>
+                <field name="total_charge" optional="show"/>
+                <field name="state"/>
+                <field name="manifest_id"/>
+                <field name="environment" optional="show"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_mh_loomis_shipment_search" model="ir.ui.view">
+        <field name="name">mh.loomis.shipment.search</field>
+        <field name="model">mh.loomis.shipment</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="picking_ref"/>
+                <field name="order_ref"/>
+                <field name="tracking_pins"/>
+                <filter name="pending" string="Awaiting End of Day" domain="[('state', '=', 'created')]"/>
+                <filter name="production" string="Production" domain="[('environment', '=', 'production')]"/>
+                <group>
+                    <filter name="group_state" string="Status" context="{'group_by': 'state'}"/>
+                    <filter name="group_date" string="Shipping Date" context="{'group_by': 'shipping_date:day'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_mh_loomis_shipment" model="ir.actions.act_window">
+        <field name="name">Loomis Shipments</field>
+        <field name="res_model">mh.loomis.shipment</field>
+        <field name="view_mode">list</field>
+        <field name="search_view_id" ref="view_mh_loomis_shipment_search"/>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">No direct Loomis shipments yet</p>
+            <p>Labels bought straight from Loomis (Courier Connections set to Direct) are listed here.</p>
+        </field>
+    </record>
+
+    <record id="view_mh_loomis_manifest_list" model="ir.ui.view">
+        <field name="name">mh.loomis.manifest.list</field>
+        <field name="model">mh.loomis.manifest</field>
+        <field name="arch" type="xml">
+            <list create="0" edit="0" decoration-danger="state == 'failed'">
+                <field name="create_date" string="Closed"/>
+                <field name="shipping_date"/>
+                <field name="manifest_num"/>
+                <field name="shipment_count"/>
+                <field name="manual"/>
+                <field name="state"/>
+                <field name="environment" optional="show"/>
+                <field name="attachment_id" column_invisible="1"/>
+                <button name="action_open_pdf" type="object" string="Manifest PDF" icon="fa-file-pdf-o" invisible="not attachment_id"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_mh_loomis_manifest_form" model="ir.ui.view">
+        <field name="name">mh.loomis.manifest.form</field>
+        <field name="model">mh.loomis.manifest</field>
+        <field name="arch" type="xml">
+            <form create="0" edit="0">
+                <header>
+                    <button name="action_open_pdf" type="object" string="Manifest PDF" class="btn-primary" invisible="not attachment_id"/>
+                    <button name="action_fetch_pdf" type="object" string="Fetch Manifest PDF" invisible="attachment_id or not manifest_num"/>
+                </header>
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="create_date" string="Closed"/>
+                            <field name="shipping_date"/>
+                            <field name="manifest_num"/>
+                            <field name="shipment_count"/>
+                            <field name="state"/>
+                        </group>
+                        <group>
+                            <field name="environment"/>
+                            <field name="manual"/>
+                            <field name="attachment_id"/>
+                        </group>
+                    </group>
+                    <group string="Message" invisible="not message">
+                        <field name="message" nolabel="1" colspan="2"/>
+                    </group>
+                    <field name="shipment_ids">
+                        <list>
+                            <field name="picking_ref"/>
+                            <field name="order_ref"/>
+                            <field name="service_code"/>
+                            <field name="tracking_pins"/>
+                            <field name="state"/>
+                        </list>
+                    </field>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_mh_loomis_manifest" model="ir.actions.act_window">
+        <field name="name">Loomis Manifests</field>
+        <field name="res_model">mh.loomis.manifest</field>
+        <field name="view_mode">list,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">No Loomis end of day yet</p>
+            <p>With Loomis on Direct, the day's shipments are closed every weekday after the cut-off on the Courier Connections tab. Print two copies of the manifest: one for the driver.</p>
+        </field>
+    </record>
+
+    <menuitem id="menu_mh_loomis_manifest"
+              name="Loomis Manifests"
+              parent="stock.menu_stock_config_settings"
+              action="action_mh_loomis_manifest"
+              sequence="93"/>
+    <menuitem id="menu_mh_loomis_shipment"
+              name="Loomis Shipments"
+              parent="stock.menu_stock_config_settings"
+              action="action_mh_loomis_shipment"
+              sequence="94"/>
+
+    <record id="ir_cron_mh_loomis_close" model="ir.cron">
+        <field name="name">Loomis: daily end of day</field>
+        <field name="model_id" ref="base.model_res_company"/>
+        <field name="state">code</field>
+        <field name="code">model._cron_mh_loomis_close()</field>
+        <field name="interval_number">15</field>
+        <field name="interval_type">minutes</field>
+        <field name="active" eval="True"/>
+    </record>
+</odoo>

@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!--
+        Show the customer's Tags and Shipping Note in the MH Shipping header
+        (tag pills plus the shipping note as its own pill), read from the
+        wizard's sale order.
+
+        NOTE: anchor on a field name, not on group[@string=...] - Odoo 19 forbids
+        using the 'string' attribute as an inheritance selector.
+    -->
+    <record id="view_mh_shipengine_wizard_form_amh_customer" model="ir.ui.view">
+        <field name="name">mh.shipengine.wizard.form.amh.customer</field>
+        <field name="model">mh.shipengine.wizard</field>
+        <field name="inherit_id" ref="mh_shipengine_shipping.view_mh_shipengine_wizard_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='sale_order_id']" position="after">
+                <div class="o_mh_ship_pills" invisible="not amh_partner_tag_ids and not amh_shipping_note">
+                    <field name="amh_partner_tag_ids" widget="many2many_tags"
+                           options="{'color_field': 'color'}" readonly="1" nolabel="1"/>
+                    <field name="amh_shipping_note" widget="badge" readonly="1"
+                           nolabel="1" invisible="not amh_shipping_note"/>
+                </div>
+            </xpath>
+        </field>
+    </record>
+
+    <!--
+        Label the package weight & dimension columns with the company's ShipEngine
+        units, and show a small hint that the estimated weight is auto-converted
+        from Odoo's product-weight unit (lb).  The column labels adapt to the
+        configured unit through the parent's mh_weight_unit / mh_dimension_unit.
+        Anchor on field names only - Odoo 19 forbids 'string' as a selector.
+    -->
+    <record id="view_mh_shipengine_wizard_form_amh_units" model="ir.ui.view">
+        <field name="name">mh.shipengine.wizard.form.amh.units</field>
+        <field name="model">mh.shipengine.wizard</field>
+        <field name="inherit_id" ref="mh_shipengine_shipping.view_mh_shipengine_wizard_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='currency_id']" position="after">
+                <field name="mh_weight_unit" invisible="1"/>
+                <field name="mh_dimension_unit" invisible="1"/>
+            </xpath>
+
+            <xpath expr="//field[@name='package_line_ids']" position="before">
+                <div class="text-muted small mb-1" invisible="not mh_units_hint">
+                    <field name="mh_units_hint" readonly="1" nolabel="1"/>
+                </div>
+            </xpath>
+
+            <xpath expr="//field[@name='package_line_ids']/list/field[@name='length']" position="replace">
+                <field name="length" string="Length (in)" column_invisible="parent.mh_dimension_unit != 'inch'" readonly="has_active_label"/>
+                <field name="length" string="Length (cm)" column_invisible="parent.mh_dimension_unit != 'centimeter'" readonly="has_active_label"/>
+            </xpath>
+            <xpath expr="//field[@name='package_line_ids']/list/field[@name='width']" position="replace">
+                <field name="width" string="Width (in)" column_invisible="parent.mh_dimension_unit != 'inch'" readonly="has_active_label"/>
+                <field name="width" string="Width (cm)" column_invisible="parent.mh_dimension_unit != 'centimeter'" readonly="has_active_label"/>
+            </xpath>
+            <xpath expr="//field[@name='package_line_ids']/list/field[@name='height']" position="replace">
+                <field name="height" string="Height (in)" column_invisible="parent.mh_dimension_unit != 'inch'" readonly="has_active_label"/>
+                <field name="height" string="Height (cm)" column_invisible="parent.mh_dimension_unit != 'centimeter'" readonly="has_active_label"/>
+            </xpath>
+            <xpath expr="//field[@name='package_line_ids']/list/field[@name='weight']" position="replace">
+                <field name="weight" string="Weight (lb)" column_invisible="parent.mh_weight_unit != 'pound'" readonly="has_active_label"/>
+                <field name="weight" string="Weight (kg)" column_invisible="parent.mh_weight_unit != 'kilogram'" readonly="has_active_label"/>
+                <field name="weight" string="Weight (oz)" column_invisible="parent.mh_weight_unit != 'ounce'" readonly="has_active_label"/>
+                <field name="weight" string="Weight (g)" column_invisible="parent.mh_weight_unit != 'gram'" readonly="has_active_label"/>
+            </xpath>
+        </field>
+    </record>
+</odoo>

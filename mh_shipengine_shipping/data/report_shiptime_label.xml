@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Shipping Label (4x6): prints the carrier label PDF stored on the
+         delivery.  Rendering is replaced by the stored PDF in
+         models/stock_picking_label_iot.py; the template below is only a
+         placeholder.  Give this report IoT printers (Settings > Technical >
+         Reports) to print labels straight to the label printer. -->
+    <record id="action_report_shiptime_label" model="ir.actions.report">
+        <field name="name">Shipping Label (4x6)</field>
+        <field name="model">stock.picking</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">mh_shipengine_shipping.report_shiptime_label</field>
+        <field name="report_file">mh_shipengine_shipping.report_shiptime_label</field>
+        <field name="binding_model_id" ref="stock.model_stock_picking"/>
+        <field name="binding_type">report</field>
+        <field name="print_report_name">'Shipping Label - %s' % (object.name)</field>
+    </record>
+
+    <template id="report_shiptime_label">
+        <t t-call="web.html_container">
+            <p>The shipping label prints from the carrier PDF stored on the delivery.</p>
+        </t>
+    </template>
+</odoo>

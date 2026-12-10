@@ -1,0 +1,40 @@
+<odoo>
+    <record id="view_move_form_mh_shipengine_tracking" model="ir.ui.view">
+        <field name="name">account.move.form.mh.shipengine.tracking</field>
+        <field name="model">account.move</field>
+        <field name="inherit_id" ref="account.view_move_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//notebook" position="inside">
+                <page string="Shipping" name="mh_shipengine_shipping"
+                      invisible="move_type not in ('out_invoice', 'out_refund')">
+                    <separator string="Tracking"/>
+                    <field name="mh_shipengine_tracking_ids" nolabel="1" readonly="1">
+                        <list create="false" delete="false" edit="false">
+                            <field name="currency_id" column_invisible="1"/>
+                            <field name="date_created" string="Date Created" optional="show"/>
+                            <field name="estimated_delivery_date" string="ETA" optional="show"/>
+                            <field name="tracking_number" string="Tracking Number"/>
+                            <field name="service_name" string="Service Type" optional="show"/>
+                            <field name="total_cost" string="Total Cost" widget="monetary" options="{'currency_field': 'currency_id'}" optional="show"/>
+                            <field name="dimensions_display" string="Dimensions" widget="badge" optional="hide"/>
+                            <field name="weight_display" string="Weight" widget="badge" optional="hide"/>
+                            <button name="action_track" type="object" string="Track" icon="fa-truck" class="btn-link"/>
+                            <button name="action_download_label" type="object" string="Label" icon="fa-download" class="btn-link"/>
+                        </list>
+                    </field>
+
+                    <separator string="Deliveries"/>
+                    <field name="mh_shipengine_delivery_ids" nolabel="1" readonly="1">
+                        <list create="false" delete="false" edit="false">
+                            <field name="name"/>
+                            <field name="state"/>
+                            <field name="carrier_id"/>
+                            <field name="mh_shipengine_service_name" string="Service"/>
+                            <field name="date_done" string="Shipped"/>
+                        </list>
+                    </field>
+                </page>
+            </xpath>
+        </field>
+    </record>
+</odoo>

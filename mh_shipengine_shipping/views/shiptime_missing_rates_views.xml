@@ -1,0 +1,23 @@
+<odoo>
+    <!-- Rate shop: services ticked "Use in Rate Shop" that came back without a rate, with the reason. -->
+    <record id="view_mh_shipengine_wizard_form_missing_rates" model="ir.ui.view">
+        <field name="name">mh.shipengine.wizard.form.missing.rates</field>
+        <field name="model">mh.shipengine.wizard</field>
+        <field name="inherit_id" ref="mh_shipengine_shipping.view_mh_shipengine_wizard_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='rate_line_ids']" position="after">
+                <div invisible="not missing_rate_ids">
+                    <separator string="Services With No Rate"/>
+                    <field name="missing_rate_ids" readonly="1" nolabel="1">
+                        <list create="0" delete="0" edit="0">
+                            <field name="sequence" column_invisible="1"/>
+                            <field name="carrier_name"/>
+                            <field name="service_name"/>
+                            <field name="reason"/>
+                        </list>
+                    </field>
+                </div>
+            </xpath>
+        </field>
+    </record>
+</odoo>
