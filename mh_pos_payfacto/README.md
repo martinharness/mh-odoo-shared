@@ -17,4 +17,4 @@ After installing the module, create or edit a POS payment method and set Payment
 
 Current builds call the 360 Payments / eConduit API (`runTransaction` / `checkStatus`) against a configurable base URL. The older PayFacto cloud TPV sale and cancel paths remain as configurable legacy fields; ask PayFacto / 360 Payments for the contract that matches your account.
 
-Note the refund passcode in `wizards/payfacto_signed_counter_sale.py`. It ships as `000000` and is the only gate on putting a refund through the terminal — set your own before going live.
+Note the refund passcode in `wizards/payfacto_signed_counter_sale.py`. It ships as `REFUND` and is the only gate on putting a refund through the terminal — set your own before going live.

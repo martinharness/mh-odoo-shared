@@ -6,7 +6,7 @@ from odoo.exceptions import UserError, ValidationError
 
 # Change this before using the module. It is the only thing gating a refund
 # through the terminal, so it must not stay at the shipped value.
-_REFUND_PASSCODE = "000000"
+_REFUND_PASSCODE = "REFUND"
 
 
 class PayFactoSignedCounterSaleWizard(models.TransientModel):

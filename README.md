@@ -354,7 +354,7 @@ These are shipped deliberately blank or dummy. Nothing here is a working
 account, and all of them need your own values before use:
 
 - `mh_pos_payfacto/wizards/payfacto_signed_counter_sale.py` — `_REFUND_PASSCODE`
-  ships as `000000` and is the **only** gate on putting a refund through the
+  ships as `REFUND` and is the **only** gate on putting a refund through the
   terminal. Change it.
 - Terminal serial, TPV client, merchant and API credentials — all configured
   on the POS payment method, none in source.
