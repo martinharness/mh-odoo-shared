@@ -1,0 +1,71 @@
+<odoo>
+    <record id="view_company_form_mh_ups_direct" model="ir.ui.view">
+        <field name="name">res.company.form.mh.ups.direct</field>
+        <field name="model">res.company</field>
+        <field name="inherit_id" ref="mh_shipengine_shipping.view_company_form_mh_direct_couriers"/>
+        <field name="arch" type="xml">
+            <xpath expr="//button[@name='action_mh_ups_test_connection']" position="after">
+                <button name="action_mh_ups_test_rate" type="object" string="Test Rates (5 lb to QC and PA)" class="btn-secondary"/>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="view_mh_ups_shipment_list" model="ir.ui.view">
+        <field name="name">mh.ups.shipment.list</field>
+        <field name="model">mh.ups.shipment</field>
+        <field name="arch" type="xml">
+            <list create="0" edit="0" decoration-muted="state == 'voided'">
+                <field name="create_date" string="Created"/>
+                <field name="picking_ref"/>
+                <field name="order_ref"/>
+                <field name="service_name" string="Service"/>
+                <field name="destination_country"/>
+                <field name="tracking_numbers"/>
+                <field name="shipment_id" optional="hide"/>
+                <field name="collect_account" optional="show"/>
+                <field name="total_charge" optional="show"/>
+                <field name="customs_value" optional="hide"/>
+                <field name="customs_currency" optional="hide"/>
+                <field name="state"/>
+                <field name="environment" optional="show"/>
+                <field name="invoice_pdf" column_invisible="1"/>
+                <button name="action_open_invoice" type="object" string="Invoice" icon="fa-file-pdf-o" invisible="not invoice_pdf"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_mh_ups_shipment_search" model="ir.ui.view">
+        <field name="name">mh.ups.shipment.search</field>
+        <field name="model">mh.ups.shipment</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="picking_ref"/>
+                <field name="order_ref"/>
+                <field name="tracking_numbers"/>
+                <filter name="production" string="Production" domain="[('environment', '=', 'production')]"/>
+                <filter name="collect" string="Collect" domain="[('collect_account', '!=', False)]"/>
+                <group>
+                    <filter name="group_state" string="Status" context="{'group_by': 'state'}"/>
+                    <filter name="group_country" string="Destination" context="{'group_by': 'destination_country'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_mh_ups_shipment" model="ir.actions.act_window">
+        <field name="name">UPS Shipments</field>
+        <field name="res_model">mh.ups.shipment</field>
+        <field name="view_mode">list</field>
+        <field name="search_view_id" ref="view_mh_ups_shipment_search"/>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">No direct UPS shipments yet</p>
+            <p>Labels bought straight from UPS (Courier Connections set to Direct) are listed here, with the commercial invoice for US and international shipments.</p>
+        </field>
+    </record>
+
+    <menuitem id="menu_mh_ups_shipment"
+              name="UPS Shipments"
+              parent="stock.menu_stock_config_settings"
+              action="action_mh_ups_shipment"
+              sequence="95"/>
+</odoo>

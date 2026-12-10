@@ -1,0 +1,98 @@
+<odoo>
+    <!-- Delivery method: customer pays shipping -->
+    <record id="view_delivery_carrier_form_mh_collect" model="ir.ui.view">
+        <field name="name">delivery.carrier.form.mh.collect</field>
+        <field name="model">delivery.carrier</field>
+        <field name="inherit_id" ref="delivery.view_delivery_carrier_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='delivery_type']" position="after">
+                <field name="mh_collect_mode"/>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- Sales order: the customer's collect account -->
+    <record id="view_order_form_mh_collect" model="ir.ui.view">
+        <field name="name">sale.order.form.mh.collect</field>
+        <field name="model">sale.order</field>
+        <field name="inherit_id" ref="sale.view_order_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='payment_term_id']" position="after">
+                <field name="mh_collect_mode" invisible="1"/>
+                <field name="mh_collect_courier" invisible="mh_collect_mode != 'account'"/>
+                <field name="mh_collect_account" invisible="mh_collect_mode != 'account'"/>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- MH Shipping screen: Customer Shipping card -->
+    <record id="view_mh_shipengine_wizard_form_collect" model="ir.ui.view">
+        <field name="name">mh.shipengine.wizard.form.collect</field>
+        <field name="model">mh.shipengine.wizard</field>
+        <field name="inherit_id" ref="mh_shipengine_shipping.view_mh_shipengine_wizard_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='mh_customer_choice']/../.." position="after">
+                <field name="mh_collect_prepaid" invisible="1"/>
+                <div class="o_mh_kv" invisible="not mh_collect_note">
+                    <span class="o_mh_k">Customer pays</span>
+                    <span><field name="mh_collect_note" readonly="1" nolabel="1"/></span>
+                </div>
+                <div class="mt-2" invisible="not mh_collect_prepaid or has_active_label">
+                    <button name="action_mh_email_box_details" type="object" string="Email Box Details" class="btn-secondary"
+                            confirm="Email the customer the box sizes and weights below so they can book their own label?"/>
+                </div>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- Website checkout, Extra Info step: courier + account for Freight Collect -->
+    <template id="website_sale_extra_info_freight_collect" inherit_id="website_sale.extra_info"
+              name="Freight Collect Checkout Account">
+        <xpath expr="//form[@data-force_action='shop.sale.order']//div[hasclass('s_website_form_rows')]/span[@id='s_website_form_result']"
+               position="before">
+            <t t-if="order and order.mh_collect_mode == 'account'">
+                <div t-if="request.params.get('collect_required')" class="alert alert-warning mb-3" role="alert">
+                    Please choose your courier and enter your account number before continuing.
+                </div>
+                <div class="s_website_form_field s_website_form_required col-12 pb-2 mb-3" data-type="selection"
+                     data-name="Freight Collect">
+                    <div class="card shadow-sm rounded-3">
+                        <div class="card-body p-4">
+                            <h4 class="fw-bold mb-2">Freight Collect - your courier account <span class="text-danger" aria-hidden="true">*</span></h4>
+                            <p class="text-muted mb-3">We ship on your own account; the courier bills you directly.</p>
+                            <div class="row g-3">
+                                <div class="col-md-5">
+                                    <label class="form-label" for="mh_collect_courier">Courier</label>
+                                    <select id="mh_collect_courier" name="mh_collect_courier" required="required"
+                                            class="form-select s_website_form_input">
+                                        <option value="">Choose...</option>
+                                        <option value="loomis" t-att-selected="'selected' if order.mh_collect_courier == 'loomis' else None">Loomis Express</option>
+                                        <option value="purolator" t-att-selected="'selected' if order.mh_collect_courier == 'purolator' else None">Purolator</option>
+                                        <option value="ups" t-att-selected="'selected' if order.mh_collect_courier == 'ups' else None">UPS</option>
+                                    </select>
+                                </div>
+                                <div class="col-md-7">
+                                    <label class="form-label" for="mh_collect_account">Account number</label>
+                                    <input id="mh_collect_account" name="mh_collect_account" type="text" required="required"
+                                           maxlength="30" class="form-control s_website_form_input"
+                                           t-att-value="order.mh_collect_account or ''"/>
+                                </div>
+                            </div>
+                            <p class="small text-muted mt-3 mb-0">Using another courier or a service like Freightcom?
+                                Go back and choose "I will send a prepaid shipping label" instead.</p>
+                        </div>
+                    </div>
+                </div>
+            </t>
+            <t t-if="order and order.mh_collect_mode == 'prepaid_label'">
+                <div class="col-12 pb-2 mb-3">
+                    <div class="alert alert-info mb-0" role="alert">
+                        You chose to send us a prepaid shipping label. Once your order is packed we will email
+                        you the box sizes and weights - book your shipment and reply with the label (PDF).
+                        We ship as soon as it arrives.
+                    </div>
+                </div>
+            </t>
+        </xpath>
+    </template>
+</odoo>

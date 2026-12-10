@@ -1,0 +1,53 @@
+<odoo>
+    <record id="view_order_form_mh_shipengine_button" model="ir.ui.view">
+        <field name="name">sale.order.form.mh.shipengine.button</field>
+        <field name="model">sale.order</field>
+        <field name="inherit_id" ref="sale.view_order_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//header" position="inside">
+                <button name="action_mh_shipengine_open"
+                        type="object"
+                        string="MH Shipping"
+                        class="btn-secondary"/>
+            </xpath>
+
+            <xpath expr="//div[@name='button_box']" position="inside">
+                <button name="action_mh_shipengine_open"
+                        type="object"
+                        class="oe_stat_button"
+                        icon="fa-truck"
+                        invisible="not mh_label_count">
+                    <field name="mh_label_count" widget="statinfo" string="Labels"/>
+                </button>
+            </xpath>
+
+            <!-- Labels, tracking and charges now live on the MH Shipping screen.
+                 The page stays (hidden) so views that point into it keep working. -->
+            <xpath expr="//notebook" position="inside">
+                <page string="Shipping" name="mh_shipengine_shipping" invisible="1">
+                    <field name="mh_shipengine_tracking_ids" nolabel="1" readonly="1">
+                        <list create="false" delete="false" edit="false">
+                            <field name="currency_id" column_invisible="1"/>
+                            <field name="date_created" string="Date Created" optional="show"/>
+                            <field name="estimated_delivery_date" string="ETA" optional="show"/>
+                            <field name="tracking_number" string="Tracking Number"/>
+                            <field name="service_name" string="Service Type" optional="show"/>
+                            <field name="total_cost" string="Total Cost" widget="monetary" options="{'currency_field': 'currency_id'}" optional="show"/>
+                            <button name="action_track" type="object" string="Track" icon="fa-truck" class="btn-link"/>
+                            <button name="action_download_label" type="object" string="Label" icon="fa-download" class="btn-link"/>
+                        </list>
+                    </field>
+                    <field name="picking_ids" nolabel="1" readonly="1">
+                        <list create="false" delete="false" edit="false">
+                            <field name="name"/>
+                            <field name="state"/>
+                            <field name="carrier_id"/>
+                            <field name="mh_shipengine_service_name" string="Service"/>
+                            <field name="date_done" string="Shipped"/>
+                        </list>
+                    </field>
+                </page>
+            </xpath>
+        </field>
+    </record>
+</odoo>

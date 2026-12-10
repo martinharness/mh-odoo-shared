@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_partner_form_courier_accounts" model="ir.ui.view">
+        <field name="name">res.partner.form.courier.accounts</field>
+        <field name="model">res.partner</field>
+        <field name="inherit_id" ref="base.view_partner_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//notebook" position="inside">
+                <page string="Courier Accounts" name="mh_courier_accounts">
+                    <p class="text-muted">
+                        The customer's own carrier accounts, billed directly for
+                        "ship collect" shipments (imported from EBMS ARCUSTSE).
+                    </p>
+                    <field name="courier_account_ids">
+                        <list editable="bottom">
+                            <field name="carrier"/>
+                            <field name="account_number"/>
+                        </list>
+                    </field>
+                </page>
+            </xpath>
+        </field>
+    </record>
+</odoo>

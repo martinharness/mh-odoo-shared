@@ -1,0 +1,12 @@
+<odoo>
+    <!-- ShipTime retired: drop its name from menus and reports. -->
+    <record id="action_mh_shiptime_rate_log" model="ir.actions.act_window">
+        <field name="name">Rate Log</field>
+    </record>
+    <record id="menu_mh_shiptime_rate_log" model="ir.ui.menu">
+        <field name="name">Rate Log</field>
+    </record>
+    <record id="action_report_shiptime_label" model="ir.actions.report">
+        <field name="name">Shipping Label (4x6)</field>
+    </record>
+</odoo>

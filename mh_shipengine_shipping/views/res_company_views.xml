@@ -1,0 +1,55 @@
+<odoo>
+    <!-- MH Shipping settings on the company. ShipTime is retired: the couriers'
+         own connections live on the Courier Connections tab; this tab keeps the
+         courier / service list used by the rate shop and the website. -->
+    <record id="view_company_form_mh_shipengine" model="ir.ui.view">
+        <field name="name">res.company.form.mh.shiptime</field>
+        <field name="model">res.company</field>
+        <field name="inherit_id" ref="base.view_company_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//notebook" position="inside">
+                <page string="MH Shipping" name="mh_shiptime">
+                    <group>
+                        <group string="General">
+                            <field name="mh_shipengine_enabled" string="Use MH Shipping"/>
+                            <field name="mh_shipengine_weight_unit"/>
+                            <field name="mh_shipengine_dimension_unit"/>
+                            <button name="action_mh_shipengine_sync_website_delivery_methods"
+                                    type="object"
+                                    string="Sync Website Shipping Methods"
+                                    class="btn-secondary"
+                                    invisible="not mh_shipengine_enabled"/>
+                        </group>
+                        <group string="Website Checkout">
+                            <field name="mh_hold_quote_for_shipping"/>
+                        </group>
+                    </group>
+
+                    <separator string="Couriers"/>
+                    <field name="mh_shipengine_carrier_ids" context="{'default_company_id': id}">
+                        <list editable="bottom" create="0" delete="0">
+                            <field name="include_in_rate_shop"/>
+                            <field name="name" readonly="1"/>
+                            <field name="carrier_code" readonly="1"/>
+                            <field name="service_count" readonly="1"/>
+                        </list>
+                    </field>
+
+                    <separator string="Rate Shop and Website Services"/>
+                    <field name="mh_shipengine_service_ids" context="{'default_company_id': id}">
+                        <list editable="bottom" create="0" delete="0">
+                            <field name="include_in_rate_shop"/>
+                            <field name="show_on_website"/>
+                            <field name="website_handling_charge" widget="monetary" options="{'currency_field': 'currency_id'}"/>
+                            <field name="carrier_id" readonly="1"/>
+                            <field name="carrier_code" readonly="1" optional="hide"/>
+                            <field name="name" readonly="1"/>
+                            <field name="service_code" readonly="1"/>
+                            <field name="website_delivery_carrier_id" readonly="1"/>
+                        </list>
+                    </field>
+                </page>
+            </xpath>
+        </field>
+    </record>
+</odoo>

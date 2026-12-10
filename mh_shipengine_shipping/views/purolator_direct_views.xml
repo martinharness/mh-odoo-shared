@@ -1,0 +1,20 @@
+<odoo>
+    <record id="view_mh_shipengine_wizard_form_purolator_collect" model="ir.ui.view">
+        <field name="name">mh.shipengine.wizard.form.purolator.collect</field>
+        <field name="model">mh.shipengine.wizard</field>
+        <field name="inherit_id" ref="mh_shipengine_shipping.view_mh_shipengine_wizard_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='rate_line_ids']/list/button[@name='action_apply_and_print_label']" position="after">
+                <field name="mh_can_print_collect" column_invisible="1"/>
+                <field name="mh_collect_account" column_invisible="1"/>
+                <button name="action_print_collect_label"
+                        type="object"
+                        string="Print Collect Label"
+                        class="btn-success"
+                        title="Bill this label to the customer's own courier account (Purolator, Loomis or UPS)"
+                        confirm="Print a collect label billed to the customer's own courier account? Nothing is charged to the order."
+                        invisible="not mh_can_print_collect"/>
+            </xpath>
+        </field>
+    </record>
+</odoo>

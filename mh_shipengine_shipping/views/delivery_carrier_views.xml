@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_delivery_carrier_form_mh_quote_later" model="ir.ui.view">
+        <field name="name">delivery.carrier.form.mh.quote.later</field>
+        <field name="model">delivery.carrier</field>
+        <field name="inherit_id" ref="delivery.view_delivery_carrier_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='fixed_price']" position="after">
+                <field name="mh_quote_shipping_later"/>
+                <field name="mh_quote_shipping_later_label" invisible="not mh_quote_shipping_later"/>
+                <field name="mh_skip_service_change_warning"/>
+            </xpath>
+            <xpath expr="//field[@name='country_ids']/ancestor::group[1]" position="after">
+                <group string="Customer Tags">
+                    <field name="mh_allowed_partner_category_ids" widget="many2many_tags"/>
+                    <field name="mh_excluded_partner_category_ids" widget="many2many_tags"/>
+                    <button name="action_mh_view_qualified_contacts"
+                            type="object"
+                            string="Qualified Contacts"
+                            class="btn-secondary"/>
+                </group>
+            </xpath>
+        </field>
+    </record>
+</odoo>

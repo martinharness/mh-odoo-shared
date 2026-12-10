@@ -1,0 +1,45 @@
+<odoo>
+    <record id="view_mh_shipengine_rate_change_confirm_form" model="ir.ui.view">
+        <field name="name">mh.shipengine.rate.change.confirm.form</field>
+        <field name="model">mh.shipengine.rate.change.confirm</field>
+        <field name="arch" type="xml">
+            <form string="Confirm Shipping Service Change">
+                <sheet>
+                    <group>
+                        <field name="message" readonly="1" nolabel="1"/>
+                    </group>
+                    <group>
+                        <group string="Current Selected Shipping">
+                            <field name="current_shipping_name" readonly="1"/>
+                            <field name="current_shipping_amount"
+                                   readonly="1"
+                                   widget="monetary"
+                                   options="{'currency_field': 'currency_id'}"/>
+                        </group>
+                        <group string="Selected Rate">
+                            <field name="new_shipping_name" readonly="1"/>
+                            <field name="new_shipping_amount"
+                                   readonly="1"
+                                   widget="monetary"
+                                   options="{'currency_field': 'currency_id'}"/>
+                        </group>
+                    </group>
+                    <field name="wizard_id" invisible="1"/>
+                    <field name="rate_line_id" invisible="1"/>
+                    <field name="action_type" invisible="1"/>
+                    <field name="currency_id" invisible="1"/>
+                </sheet>
+                <footer>
+                    <button name="action_continue"
+                            type="object"
+                            string="Continue"
+                            class="btn-primary"/>
+                    <button name="action_cancel"
+                            type="object"
+                            string="Cancel"
+                            class="btn-secondary"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+</odoo>

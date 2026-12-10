@@ -1,0 +1,79 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <template
+        id="website_sale_extra_info_hh_package"
+        inherit_id="website_sale.extra_info"
+        name="Harness Hardware Package Checkout Choice"
+    >
+        <xpath
+            expr="//form[@data-force_action='shop.sale.order']//div[hasclass('s_website_form_rows')]/span[@id='s_website_form_result']"
+            position="before"
+        >
+            <t t-if="order and order._mh_hh_package_is_eligible()">
+                <div
+                    t-if="request.params.get('hh_package_required')"
+                    class="alert alert-warning mb-3"
+                    role="alert"
+                >
+                    Please choose Yes or No for the Harness Hardware package before continuing.
+                </div>
+                <div
+                    t-if="request.params.get('hh_package_error')"
+                    class="alert alert-danger mb-3"
+                    role="alert"
+                >
+                    <t t-out="request.params.get('hh_package_error')"/>
+                </div>
+
+                <div
+                    class="s_website_form_field s_website_form_required col-12 pb-2 mb-3"
+                    data-type="selection"
+                    data-name="Include Package from Harness Hardware"
+                >
+                    <div class="card shadow-sm rounded-3">
+                        <div class="card-body p-4">
+                            <fieldset class="m-0">
+                                <legend class="h4 fw-bold mb-3">
+                                    Include package from Harness Hardware?
+                                    <span class="text-danger" aria-hidden="true">*</span>
+                                </legend>
+                                <div class="d-flex flex-column gap-2">
+                                    <label
+                                        class="form-check d-flex align-items-center gap-2 rounded-2 px-2 py-1 mb-0"
+                                        for="mh_include_hh_package_yes"
+                                    >
+                                        <input
+                                            id="mh_include_hh_package_yes"
+                                            type="radio"
+                                            class="form-check-input s_website_form_input mt-0"
+                                            name="mh_include_hh_package"
+                                            value="yes"
+                                            required="required"
+                                            t-att-checked="'checked' if order.mh_include_hh_package == 'yes' else None"
+                                        />
+                                        <span class="form-check-label fs-5">Yes</span>
+                                    </label>
+                                    <label
+                                        class="form-check d-flex align-items-center gap-2 rounded-2 px-2 py-1 mb-0"
+                                        for="mh_include_hh_package_no"
+                                    >
+                                        <input
+                                            id="mh_include_hh_package_no"
+                                            type="radio"
+                                            class="form-check-input s_website_form_input mt-0"
+                                            name="mh_include_hh_package"
+                                            value="no"
+                                            required="required"
+                                            t-att-checked="'checked' if order.mh_include_hh_package == 'no' else None"
+                                        />
+                                        <span class="form-check-label fs-5">No</span>
+                                    </label>
+                                </div>
+                            </fieldset>
+                        </div>
+                    </div>
+                </div>
+            </t>
+        </xpath>
+    </template>
+</odoo>

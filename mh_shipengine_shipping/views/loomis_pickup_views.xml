@@ -1,0 +1,146 @@
+<odoo>
+    <!-- MH Shipping screen: Schedule / Cancel Pickup on a direct Loomis label -->
+    <record id="view_mh_shipengine_wizard_form_loomis_pickup" model="ir.ui.view">
+        <field name="name">mh.shipengine.wizard.form.loomis.pickup</field>
+        <field name="model">mh.shipengine.wizard</field>
+        <field name="inherit_id" ref="mh_shipengine_shipping.view_mh_shipengine_wizard_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//button[@name='action_open_label_pdf']/.." position="before">
+                <field name="mh_pickup_can" invisible="1"/>
+                <field name="mh_pickup_booked" invisible="1"/>
+                <div class="o_mh_kv" invisible="not mh_pickup_note">
+                    <span class="o_mh_k">Pickup</span>
+                    <field name="mh_pickup_note" readonly="1" nolabel="1"/>
+                </div>
+            </xpath>
+            <xpath expr="//button[@name='action_open_label_pdf']" position="after">
+                <button name="action_mh_schedule_pickup" type="object" string="Schedule Pickup" class="btn-secondary"
+                        invisible="not mh_pickup_can"/>
+                <button name="action_mh_cancel_pickup" type="object" string="Cancel Pickup" class="btn-secondary"
+                        invisible="not mh_pickup_booked"
+                        confirm="Cancel this pickup?"/>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="view_mh_loomis_pickup_wizard_form" model="ir.ui.view">
+        <field name="name">mh.loomis.pickup.wizard.form</field>
+        <field name="model">mh.loomis.pickup.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Schedule Pickup">
+                <field name="shipment_rec_id" invisible="1"/>
+                <field name="shipping_wizard_id" invisible="1"/>
+                <field name="courier" invisible="1"/>
+                <field name="label_ref" invisible="1"/>
+                <field name="alternate" invisible="1"/>
+                <field name="service_code" invisible="1"/>
+                <field name="destination" invisible="1"/>
+                <div class="text-muted mb-2">
+                    The courier sends a driver to this address. The address, parcels and weight come from the label.
+                </div>
+                <div class="alert alert-info py-2" role="alert" invisible="not fee_note">
+                    <field name="fee_note" readonly="1" nolabel="1"/>
+                </div>
+                <group>
+                    <group string="Pick Up At">
+                        <field name="pickup_name"/>
+                        <field name="pickup_attention"/>
+                        <field name="pickup_address_line_1"/>
+                        <field name="pickup_address_line_2"/>
+                        <field name="pickup_city"/>
+                        <field name="pickup_province"/>
+                        <field name="pickup_postal_code"/>
+                        <field name="pickup_phone"/>
+                        <field name="residential" invisible="courier != 'ups'"/>
+                        <field name="puro_location" invisible="courier != 'purolator'" required="courier == 'purolator'"/>
+                        <field name="ground" invisible="1"/>
+                    </group>
+                    <group string="When">
+                        <field name="pickup_date"/>
+                        <field name="available_days" invisible="not available_days"/>
+                        <field name="cutoff_note" nolabel="1" colspan="2" class="text-muted" invisible="not cutoff_note"/>
+                        <field name="ready_time" widget="float_time"/>
+                        <field name="closing_time" widget="float_time"/>
+                        <field name="number_of_parcels"/>
+                        <field name="weight"/>
+                        <field name="tracking" readonly="1"/>
+                    </group>
+                </group>
+                <group>
+                    <field name="pickup_location"/>
+                    <field name="comments"/>
+                    <field name="pickup_email"/>
+                </group>
+                <footer>
+                    <button name="action_book" type="object" string="Book Pickup" class="btn-primary"/>
+                    <button special="cancel" string="Cancel" class="btn-secondary"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <!-- Loomis Shipments list: pickup columns -->
+    <record id="view_mh_loomis_shipment_list_pickup" model="ir.ui.view">
+        <field name="name">mh.loomis.shipment.list.pickup</field>
+        <field name="model">mh.loomis.shipment</field>
+        <field name="inherit_id" ref="mh_shipengine_shipping.view_mh_loomis_shipment_list"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='manifest_id']" position="after">
+                <field name="pickup_state" optional="show"/>
+                <field name="pickup_number" optional="show"/>
+                <field name="pickup_date" optional="show"/>
+                <field name="pickup_window" optional="hide"/>
+                <field name="pickup_where" optional="hide"/>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- Purolator / UPS pickups -->
+    <record id="view_mh_courier_pickup_list" model="ir.ui.view">
+        <field name="name">mh.courier.pickup.list</field>
+        <field name="model">mh.courier.pickup</field>
+        <field name="arch" type="xml">
+            <list create="0" edit="0" decoration-muted="state == 'cancelled'">
+                <field name="create_date" string="Booked"/>
+                <field name="courier"/>
+                <field name="number"/>
+                <field name="picking_id"/>
+                <field name="pickup_date"/>
+                <field name="pickup_window"/>
+                <field name="pickup_where"/>
+                <field name="note" optional="show"/>
+                <field name="state"/>
+                <field name="environment" optional="show"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="action_mh_courier_pickup" model="ir.actions.act_window">
+        <field name="name">Courier Pickups</field>
+        <field name="res_model">mh.courier.pickup</field>
+        <field name="view_mode">list</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">No Purolator or UPS pickups yet</p>
+            <p>Pickups booked with Schedule Pickup on a Purolator or UPS label are listed here. Loomis pickups show on Loomis Shipments.</p>
+        </field>
+    </record>
+
+    <menuitem id="menu_mh_courier_pickup"
+              name="Courier Pickups"
+              parent="stock.menu_stock_config_settings"
+              action="action_mh_courier_pickup"
+              sequence="95"/>
+
+    <!-- Courier Connections: optional live Addons URL -->
+    <record id="view_company_form_mh_loomis_pickup" model="ir.ui.view">
+        <field name="name">res.company.form.mh.loomis.pickup</field>
+        <field name="model">res.company</field>
+        <field name="inherit_id" ref="mh_shipengine_shipping.view_company_form_mh_loomis_direct"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='mh_loomis_rating_url']" position="after">
+                <field name="mh_loomis_addons_url" invisible="mh_loomis_environment != 'production'"
+                       placeholder="Optional - worked out from the Business URL"/>
+            </xpath>
+        </field>
+    </record>
+</odoo>
