@@ -13,6 +13,7 @@ Odoo.sh project. Each top-level folder is one installable module.
 | `amh_iot_printer_reset` | IoT Printer Reset | `base`, `web` |
 | `mh_payment` | AMH Payment Module | `payment`, `payment_custom`, `website_sale`, `sale_stock`, `stock` |
 | `mh_pos_payfacto` | AMH POS PayFacto / 360 Payments Terminal | `point_of_sale`, `account`, `sale_stock` |
+| `mh_shipengine_shipping` | MH Shipping | `sale`, `sale_stock`, `stock`, `delivery`, `website_sale` |
 
 Also here, **not an Odoo module**: `iot_windows_dymo_fix/`, a PowerShell patch
 for Windows IoT PCs whose DYMO labels print half size or sideways (see its
@@ -347,6 +348,19 @@ fresh reference, and a SECOND sale fires while the terminal is still
 finishing the first. The approved charge then rolls back with the killed
 worker and the customer is charged for an invoice Odoo shows as unpaid. The
 fix is a per-terminal advisory lock plus a stable reference.
+
+### MH Shipping (`mh_shipengine_shipping/`)
+
+Rate shopping, labels, voids, pickups and website checkout rates straight from
+Purolator, Canada Post, Loomis Express, UPS and DHL Express, each over its own
+API connection and all asked at once, worked from one *MH Shipping* screen on
+the sales order and the delivery. Bring your own developer credentials for each
+courier (*Company > Courier Connections*, start on Test). Box limits and
+handling charges are system parameters. A few shop-specific pieces (an
+"Account at HH" checkout question, an `SFH` product, an `SE` shipping product)
+stay inert unless you create the same tag or product. Technical names still
+say `shiptime` / `shipengine` from the services it began on; it talks to
+neither. See the module's own `README.md`.
 
 ### Placeholders in both modules
 
