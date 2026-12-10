@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!--
+        The short "order received, quotation with shipping to follow" email.
+
+        Sent to a website customer instead of a payable quotation when their order
+        stays a quotation (pre-payment method) AND their shipping cost still has to
+        be determined (a Quote-Shipping-Later delivery method, or Include Package
+        from Harness Hardware) and the company setting "Hold Quotation to add
+        Shipping" is on.  See mh_payment sale.order._send_order_notification_mail,
+        which swaps this template in for Odoo's generic web payment notice.
+
+        Managed here in the module data (noupdate is left off on purpose): change
+        the wording in this file rather than in the UI, since the UI copy is
+        overwritten on the next module upgrade.
+    -->
+    <record id="mh_email_template_shipping_hold" model="mail.template">
+        <field name="name">AMH: Order Received - Quotation to Follow</field>
+        <field name="model_id" ref="sale.model_sale_order"/>
+        <field name="subject">{{ object.company_id.name }} - Order Received, Quotation to Follow (Ref {{ object.name }})</field>
+        <field name="email_from">{{ (object.user_id.email_formatted or object.company_id.email_formatted or '') }}</field>
+        <field name="partner_to">{{ object.partner_id.id }}</field>
+        <field name="lang">{{ object.partner_id.lang }}</field>
+        <field name="description">Website order left as a quotation because the shipping charge still has to be determined (Quote Shipping Later method or Include Package from Harness Hardware). Sent instead of a payable quotation.</field>
+        <field name="body_html" type="html">
+<div style="margin:0px; padding:0px; font-size:13px; line-height:1.5;">
+    <p style="margin:0 0 12px 0;">Hi <t t-out="object.partner_id.name or ''">Customer</t>,</p>
+    <p style="margin:0 0 12px 0;">
+        Thank you for your order <strong t-out="object.name or ''">S00000</strong>.
+    </p>
+    <p style="margin:0 0 12px 0;">
+        Because you asked us to determine the best way to ship (or to include a package
+        from Harness Hardware), your total does not yet include a shipping charge. We&#39;ll
+        prepare a quotation with your shipping cost and email it to you shortly for payment
+        &#8212; there&#39;s nothing you need to do right now.
+    </p>
+    <p style="margin:0 0 12px 0;">
+        Questions? Just reply to this email<t t-if="object.company_id.phone"> or call us at <t t-out="object.company_id.phone"/></t>.
+    </p>
+    <p style="margin:0;">Thank you,<br/><t t-out="object.company_id.name or ''">Your Company</t></p>
+</div>
+        </field>
+    </record>
+</odoo>
